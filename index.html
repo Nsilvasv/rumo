@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-B/xPIEHelD0ii7yekamAuDoUxwMIZpaMWF0TTTsDHP4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZDT4FTqeZ+oUvWlc3BHegfLZO8WHlfwC8PJSieEY/oY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -602,7 +602,7 @@ function descoberta(){if(S.exemplo)return '';const vis=S.vistos||[];const d=DESC
 let mesTodos=false,ultTodos=false;
 /* ---------- telas ---------- */
 let aba='inicio',config=false;
-const VERSAO='1.23';
+const VERSAO='1.24';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -918,7 +918,11 @@ function validarIA(d){d=d||{};const h=hojeS();const lim=(()=>{const x=new Date()
   const valor=Number(d.valor);const cat=(S.cats.find(c=>norm(c.nome)===norm(d.categoria||''))||{}).id||null;
   let pag=['conta','vr','credito'].includes(d.pagamento)?d.pagamento:'conta';if(pag==='vr'&&!S.vr.ativo)pag='conta';
   const data=/^\d{4}-\d{2}-\d{2}$/.test(d.data||'')&&d.data<=h&&d.data>=lim?d.data:h;
-  return {tipo:d.tipo==='entrada'?'entrada':'gasto',valor:valor>0&&valor<1e7?Math.round(valor*100)/100:null,cat,pag,n:Math.min(48,Math.max(1,parseInt(d.parcelas)||1)),data,desc:String(d.descricao||'').slice(0,60)};}
+  return {tipo:d.tipo==='entrada'?'entrada':'gasto',valor:valor>0&&valor<1e7?Math.round(valor*100)/100:null,cat,pag,n:Math.min(48,Math.max(1,parseInt(d.parcelas)||1)),data,desc:String(d.descricao||'').slice(0,60),...iaOrigem(d,valor)};}
+// Origem da entrada e, no empréstimo, como devolve (vem da IA; o que faltar a pessoa preenche no formulário).
+function iaOrigem(d,valor){if(d.tipo!=='entrada'||!ORIG.some(x=>x[0]===d.origem))return {};const r={origem:d.origem};if(d.origem!=='emprestimo')return r;
+  let n=parseInt(d.devolucao_parcelas)||0;const vp=Number(d.devolucao_valor)||0;if(!n&&vp>0&&valor>0)n=Math.round(valor/vp);
+  if(n>=1)r.empN=Math.min(48,n);if(['salario','parte'].includes(d.devolucao_modo))r.empModo=d.devolucao_modo;return r;}
 function validarCompra(c){if(!c)return null;const v=Number(c.valor);const n=Math.min(48,Math.max(1,parseInt(c.parcelas)||1));
   return {desc:String(c.descricao||'').slice(0,40),valor:v>0&&v<1e7?Math.round(v*100)/100:null,n,pag:c.pagamento==='conta'&&n===1?'conta':'credito'};}
 function validarObj(o){if(!o)return null;const v=Number(o.valor),cm=ymOf(hojeS());let pz=/^\d{4}-\d{2}/.test(o.prazo||'')?String(o.prazo).slice(0,7):addM(cm,12);if(pz<=cm)pz=addM(cm,12);if(pz>addM(cm,120))pz=addM(cm,120);
@@ -1097,7 +1101,7 @@ function iaExec(op,b){const r=iaPend;if(!r)return;const id=b.dataset.id;
 
 function preencher(d){if(!d||!$('ltp'))return;$('ltp').value=d.tipo;if(d.valor){$('lv').value=fmtMoney(d.valor);$('lv').classList.remove('bad');}else $('lv').value='';
   $('lc').value=d.cat||(S.cats.find(c=>c.id==='outros')||S.cats[S.cats.length-1]||{}).id||'';$('lpg').value=d.pag;$('ln').value=d.n;$('ldt').value=d.data;$('ld').value=d.desc||'';
-  if($('lor')){$('lor').value=d.tipo==='entrada'?(d.origem||origemDe(($('lt')&&$('lt').value)||d.desc||'')):'';if(d.empN)$('empn').value=d.empN;}syncL();}
+  if($('lor')){$('lor').value=d.tipo==='entrada'?(d.origem||origemDe(($('lt')&&$('lt').value)||d.desc||'')):'';if(d.empN)$('empn').value=d.empN;if(d.empModo)$('empm').value=d.empModo;}syncL();}
 function catPadrao(d){return d.tipo==='entrada'?'':(d.cat||(S.cats.find(c=>c.id==='outros')||S.cats[S.cats.length-1]||{}).id||'');}
 function telaAnotado(ls){const blocos=ls.map(l=>(ls.length>1?`<p style="margin-top:14px"><b>${esc(l.desc||nomeCat(l.cat))} · ${brl(l.valor)}</b></p>`:'')+consultor(l).map(x=>`<p>${x}</p>`).join('')).join('');
   abrir(`<h2 style="font-size:24px">${ls.length>1?ls.length+' lançamentos anotados.':'Anotado.'}</h2><div class="say">${blocos}</div><button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Ok</button>`);render();}
