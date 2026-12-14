@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mo+dl6aeqx/OqHfdnU439dcpoPtGLMCDtdU/MT+Vx4g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://*.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CnQ+FxynDlmDPXr1+ylJKWHdbthMQcy0StTn7jUshdo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -181,7 +181,33 @@ function blank(){return {v:1,setup:false,saldo:0,saldoData:hojeS(),vr:{ativo:fal
   cats:[{id:'lazer',nome:'Lazer',teto:300},{id:'comida',nome:'Comida',teto:400,vr:true},{id:'transporte',nome:'Transporte',teto:150},{id:'outros',nome:'Outros',teto:200}],
   lanc:[],objs:[],parcelas:[],marcas:{},folga:500,horiz:6,anuais:[]};}
 let S;
-function load(){let d=null;try{d=JSON.parse(localStorage.getItem(K));}catch(e){}S=Object.assign(blank(),d&&d.v?d:{});}
+// Confere e conserta dados vindos de backup ou do armazenamento: tipos errados não travam o app
+// e chaves perigosas (__proto__) são ignoradas.
+const RE_M=/^\d{4}-\d{2}$/,RE_D=/^\d{4}-\d{2}-\d{2}$/,CAMPO_MES=['mes','desde','ate','inicio','prazo','adm'];
+function sanear(d,deBackup){const b=blank(),o={};if(!d||typeof d!=='object'||Array.isArray(d))return b;
+  for(const k of Object.keys(d)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[k]=d[k];}
+  if(deBackup){delete o.iaUrl;delete o.iaLog;delete o.iaUso;} // endereço da IA nunca vem de um arquivo de outra pessoa
+  const lista=(v,f)=>(Array.isArray(v)?v:[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>{const y={};for(const k of Object.keys(x)){if(k==='__proto__'||k==='constructor')continue;y[k]=x[k];}
+    for(const c of CAMPO_MES)if(c in y&&y[c]!==''&&y[c]!=null&&!RE_M.test(String(y[c])))delete y[c];
+    if('nome' in y)y.nome=String(y.nome??'').slice(0,60);if('desc' in y)y.desc=String(y.desc??'').slice(0,80);
+    for(const c of ['valor','teto','guardado'])if(c in y&&y[c]!==null&&!Number.isFinite(Number(y[c])))y[c]=0;
+    return y;}).filter(f||(()=>true));
+  for(const k of ['rendas','fixas','objs','anuais','cats'])o[k]=lista(o[k]);
+  for(const x of [...o.rendas,...o.fixas,...o.anuais]){if('dia' in x&&x.dia!=null){const n=parseInt(x.dia);x.dia=n>=1&&n<=31?n:1;}if('n' in x)x.n=Math.min(48,Math.max(1,parseInt(x.n)||1));}
+  for(const r of o.rendas)if('extra' in r&&!Array.isArray(r.extra))delete r.extra;
+  o.anuais=o.anuais.filter(x=>RE_M.test(String(x.mes))&&Number(x.valor)>0);
+  o.parcelas=lista(o.parcelas,x=>RE_M.test(String(x.inicio))&&Number(x.valor)>0);
+  o.lanc=lista(o.lanc,x=>RE_D.test(String(x.data))&&Number(x.valor)>0).map(x=>({...x,valor:Number(x.valor)}));
+  o.objs=o.objs.filter(x=>RE_M.test(String(x.prazo))&&Number(x.valor)>0).map(x=>({...x,guardado:Number.isFinite(Number(x.guardado))?Number(x.guardado):0}));
+  if(!o.cats.length)o.cats=b.cats;
+  for(const k of ['marcas','faturas'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
+  o.faturas=Object.fromEntries(Object.entries(o.faturas).filter(([m,v])=>RE_M.test(m)&&Number.isFinite(Number(v))));
+  if(!o.vr||typeof o.vr!=='object')o.vr=b.vr;
+  for(const k of ['saldo','folga'])if(!Number.isFinite(Number(o[k])))o[k]=b[k];
+  if(![6,12].includes(o.horiz))o.horiz=6;
+  if(typeof o.iaUrl==='string'&&!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/i.test(o.iaUrl))delete o.iaUrl;
+  return Object.assign(b,o);}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(K));}catch(e){}S=sanear(d&&d.v?d:null,false);if(d&&d.setup)S.setup=true;}
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
 load();
 
@@ -302,7 +328,7 @@ function consultor(l){const out=[];const m=ymOf(l.data);
 
 /* ---------- telas ---------- */
 let aba='inicio',config=false;
-const VERSAO='1.18';
+const VERSAO='1.19';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -310,7 +336,11 @@ const iaEndereco=()=>S.iaOff||iaEsgotada()?'':(S.iaUrl||IA_PADRAO);
 function iaEsgotada(){const u=S.iaUso||{};return u.dia===hojeS()&&u.n>=IA_LIMITE_DIA;}
 function iaConta(){const h=hojeS();S.iaUso=S.iaUso&&S.iaUso.dia===h?{dia:h,n:S.iaUso.n+1}:{dia:h,n:1};}
 let dev=(()=>{try{return localStorage.getItem('rumo.dev')==='1';}catch(e){return false;}})(),devToques=[];
-function render(){const t=hojeS();$('hoje').textContent=`${Number(t.slice(8))} de ${mLong(ymOf(t))}`;
+function render(){try{render0();}catch(err){console.error(err);$('v').innerHTML=`<div class="card" style="margin-top:20px"><h2>Algo deu errado ao abrir esta tela</h2>
+  <p class="muted">Seus dados continuam guardados. Exporte um backup e me avise. Se o problema começou depois de importar um arquivo, você pode desfazer.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar backup</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer importação</button>':'';}catch(e){return '';}})()}<button class="btn sm ghost" data-t="inicio">Voltar ao Início</button></div>
+  <p class="muted" style="font-size:12px;margin-top:10px">${esc(String(err&&err.message||err)).slice(0,120)}</p></div>`;}}
+function render0(){const t=hojeS();$('hoje').textContent=`${Number(t.slice(8))} de ${mLong(ymOf(t))}`;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===aba));
   $('fab').style.display=S.setup&&['inicio','faturas'].includes(aba)?'':'none';$('nav').style.display=S.setup?'':'none';
   $('v').innerHTML=!S.setup&&!config?vBoas():!S.setup?vAjustes():({inicio:vInicio,faturas:vFaturas,comprar:vComprar,metas:vMetas,ajustes:vAjustes})[aba]();
@@ -547,10 +577,10 @@ function vAjustes(){return `<h1 style="font-size:32px">${S.setup?'Ajustes':'Conf
   <div class="card"><h2>Folga mínima</h2><input inputmode="decimal" data-set="folga" data-money inputmode="numeric" value="${fmtMoney(S.folga)}" placeholder="Ex.: 500,00"><p class="muted">Abaixo disso no fim de um mês, o Posso comprar? dá amarelo.</p></div>
   ${S.setup?'':'<button class="btn" data-a="concluir" style="width:100%">Concluir configuração</button>'}
   <div class="card"><h2>Backup</h2><p class="muted">Seus dados vivem só neste aparelho. Exporte de vez em quando para não perder.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer última importação</button>':'';}catch(e){return '';}})()}</div></div>
   <button class="btn ghost" data-a="zerar" style="width:100%;color:var(--pink)">Apagar todos os dados</button>
   ${dev?`<div class="card" style="margin-top:16px"><h2>Desenvolvedor</h2><p class="muted" style="margin-top:0">Área escondida para testes. Toque 5 vezes na versão abaixo para fechar.</p>
-  <label for="iaurl">Endereço da IA <span class="muted">(vazio = padrão)</span></label><input id="iaurl" data-set="iaUrl" inputmode="url" autocomplete="off" value="${esc(S.iaUrl||'')}" placeholder="${esc(IA_PADRAO)}">
+  <label for="iaurl">Endereço da IA <span class="muted">(vazio = padrão; outro endereço também precisa ser liberado na proteção da página)</span></label><input id="iaurl" data-set="iaUrl" inputmode="url" autocomplete="off" value="${esc(S.iaUrl||'')}" placeholder="${esc(IA_PADRAO)}">
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-a="iatest">Testar a IA</button></div><div id="iares" class="muted" style="margin-top:8px"></div>
   ${(S.iaLog||[]).length?`<label>Últimas frases (IA x leitor simples)</label>${S.iaLog.slice(0,5).map(x=>`<div class="row" style="display:block"><b>"${esc(x.frase)}"</b><div class="muted">IA: ${x.erro?'<span class="neg">'+esc(x.erro)+'</span>':x.acao&&x.acao!=='lancar'?esc(x.acao+' '+x.extra):(x.itens&&x.itens.length>1?x.itens.map(resumo).join(' + '):resumo(x.ia))} · ${(x.ms/1000).toFixed(1)} s</div><div class="muted">Simples: ${resumo(x.local)}</div></div>`).join('')}`:''}</div>`:''}
   <p class="muted" data-a="versao" style="text-align:center;margin:20px 0 4px;user-select:none">Rumo v${VERSAO}</p>`;}
@@ -564,7 +594,7 @@ function validarIA(d){d=d||{};const h=hojeS();const lim=(()=>{const x=new Date()
   return {tipo:d.tipo==='entrada'?'entrada':'gasto',valor:valor>0&&valor<1e7?Math.round(valor*100)/100:null,cat,pag,n:Math.min(48,Math.max(1,parseInt(d.parcelas)||1)),data,desc:String(d.descricao||'').slice(0,60)};}
 function validarCompra(c){if(!c)return null;const v=Number(c.valor);const n=Math.min(48,Math.max(1,parseInt(c.parcelas)||1));
   return {desc:String(c.descricao||'').slice(0,40),valor:v>0&&v<1e7?Math.round(v*100)/100:null,n,pag:c.pagamento==='conta'&&n===1?'conta':'credito'};}
-function validarObj(o){if(!o)return null;const v=Number(o.valor),cm=ymOf(hojeS());let pz=/^\d{4}-\d{2}$/.test(o.prazo||'')?o.prazo:addM(cm,12);if(pz<=cm)pz=addM(cm,12);if(pz>addM(cm,120))pz=addM(cm,120);
+function validarObj(o){if(!o)return null;const v=Number(o.valor),cm=ymOf(hojeS());let pz=/^\d{4}-\d{2}/.test(o.prazo||'')?String(o.prazo).slice(0,7):addM(cm,12);if(pz<=cm)pz=addM(cm,12);if(pz>addM(cm,120))pz=addM(cm,120);
   return {nome:String(o.nome||'').slice(0,40),valor:v>0&&v<1e8?Math.round(v*100)/100:null,prazo:pz,fora:!!o.estrangeira};}
 function validarMarcar(m){if(!m||!String(m.nome||'').trim())return null;const v=Number(m.valor);return {nome:String(m.nome).slice(0,40),valor:v>0&&v<1e7?Math.round(v*100)/100:null};}
 // Acha a conta ou renda do mês que a pessoa falou ("luz" acha "Energia", "salário da empresa" acha "Empresa").
@@ -734,7 +764,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='addextra'){$('extras').insertAdjacentHTML('beforeend',rowExtra());$('extras').lastElementChild.querySelector('input').focus();return;}
   if(a==='delextra'){b.closest('.ext').remove();return;}
   if(a==='excluiritem'){const k=$('fk').value,i=+$('fi').value;const nome=S[k][i].nome;S[k].splice(i,1);save();fechar();render();toast(`${nome||'Item'} excluído`);return;}
-  if(a==='salvar'){const d={tipo:$('ltp').value,valor:num($('lv').value),cat:$('lc').value,pag:$('lpg').value,n:parseInt($('ln').value)||1,desc:$('ld').value||$('lt').value,data:$('ldt').value||hojeS()};
+  if(a==='salvar'){if(b.dataset.feito)return;b.dataset.feito='1';setTimeout(()=>{delete b.dataset.feito;},1500);const d={tipo:$('ltp').value,valor:num($('lv').value),cat:$('lc').value,pag:$('lpg').value,n:parseInt($('ln').value)||1,desc:$('ld').value||$('lt').value,data:$('ldt').value||hojeS()};
     if(!(d.valor>0)){$('lv').classList.add('bad');$('lv').closest('.fld').querySelector('.err').textContent='Informe um valor maior que zero.';$('lv').focus();return;}if(d.tipo==='gasto'&&!d.cat)d.cat=catPadrao(d);const l=lancar(d);toast('Lançado');iaVarios=null;
     if(filaIA.length){feitosIA.push(l);proximoFila();render();return;}
     const ls=[...feitosIA,l];feitosIA=[];telaAnotado(ls);return;}
@@ -746,7 +776,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
     const card=$('on').closest('.card');card.style.outline='2px solid var(--sky)';card.scrollIntoView({block:'center'});toast('Confira e toque em Adicionar objetivo');return;}
   if(a==='iamarcar'){const m=iaPend&&iaPend.marcar;const it=pend(ymOf(hojeS())).find(x=>x.key===b.dataset.k);if(!it||it.feito)return;
     marcar(it.key,(m&&m.valor)||it.valor,it.tipo,it.nome);fechar();render();toast(`${it.nome} marcado como ${it.tipo==='entrada'?'recebido':'pago'}`);if(it.tipo==='entrada')divisao(it);return;}
-  if(a==='iatodos'){const L=iaVarios||[];if(!L.length||L.some(x=>!x.valor))return;iaVarios=null;
+  if(a==='iatodos'){if(b.dataset.feito)return;b.dataset.feito='1';setTimeout(()=>{delete b.dataset.feito;},1500);const L=iaVarios||[];if(!L.length||L.some(x=>!x.valor))return;iaVarios=null;
     const ls=L.map(x=>lancar({...x,cat:catPadrao(x),desc:x.desc||'Lançamento'}));toast(ls.length+' lançados');telaAnotado(ls);return;}
   if(a==='iaum'){const L=iaVarios||[];if(!L.length)return;iaVarios=null;feitosIA=[];filaIA=L.slice(1);
     $('micst').innerHTML=`<span class="pos">Lançamento 1 de ${L.length}.</span> Confira e toque em Salvar.`;preencher(L[0]);return;}
@@ -768,6 +798,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='copiar'){const t=$('bk');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Copiado';},()=>{b.textContent='Selecionado: copie';});}catch(err){b.textContent='Selecionado: copie';}return;}
   if(a==='colar'){abrir(`<h2 style="font-size:24px">Colar backup</h2><textarea id="pc" style="width:100%;height:160px;background:#0c2c4f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="colarok" style="flex:1">Restaurar</button><button class="btn ghost" data-a="fechar">Cancelar</button></div>`);return;}
   if(a==='colarok'){const t=$('pc').value;fechar();confirmarImp(t);return;}
+  if(a==='desfazimp'){let d=null;try{d=JSON.parse(localStorage.getItem('rumo.anterior'));}catch(e){}if(!d){toast('Nada para desfazer');return;}
+    S=sanear(d,false);S.setup=!!d.setup;save();try{localStorage.removeItem('rumo.anterior');}catch(e){}aba='inicio';render();toast('Importação desfeita');return;}
   if(a==='impok'){if(restaurar(pendImp)){fechar();aba='inicio';render();toast('Backup restaurado');}pendImp='';return;}
   if(a==='zerar'){abrir(`<h2 style="font-size:24px">Apagar tudo?</h2><p>Isso apaga saldo, contas, lançamentos e objetivos deste aparelho. Exporte um backup antes se quiser guardar.</p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="background:var(--pink);color:#fff;flex:1" data-a="zerarok">Apagar</button><button class="btn ghost" data-a="fechar">Cancelar</button></div>`);return;}
   if(a==='zerarok'){S=blank();save();fechar();aba='inicio';render();return;}
@@ -807,7 +839,9 @@ function validar(el){const f=el.dataset.v||(el.dataset.k||'').split('.')[2];cons
   else{let e=el.nextElementSibling;if(!e||!e.classList.contains('err')){el.insertAdjacentHTML('afterend','<p class="err"></p>');e=el.nextElementSibling;}e.textContent=msg;}
   return !msg;}
 document.addEventListener('focusout',e=>{const el=e.target;if(el.dataset&&el.dataset.r)checar(el);if(el.dataset&&(el.dataset.k||el.dataset.v))validar(el);});
-function restaurar(txt){try{const d=JSON.parse(txt);if(!d||!d.v||!Array.isArray(d.lanc))return false;S=Object.assign(blank(),d);S.setup=true;save();return true;}catch(err){return false;}}
+function restaurar(txt){try{const d=JSON.parse(txt);if(!d||!d.v||!Array.isArray(d.lanc))return false;
+  try{localStorage.setItem('rumo.anterior',JSON.stringify(S));}catch(e){} // guarda o que havia antes, para desfazer
+  S=sanear(d,true);S.setup=true;save();return true;}catch(err){return false;}}
 let pendImp='';
 function confirmarImp(t){let d=null;try{d=JSON.parse(t);}catch(err){}if(!d||!d.v||!Array.isArray(d.lanc)){abrir(`<h2 style="font-size:24px">Arquivo inválido</h2><p>Esse arquivo não é um backup do Rumo.</p><button class="btn" data-a="fechar" style="width:100%">Ok</button>`);return;}
   if(!S.setup){if(restaurar(t)){aba='inicio';render();toast('Backup restaurado');}return;}
