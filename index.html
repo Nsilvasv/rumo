@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ls2Ooe4yNtX5PoazJJpcPDDqzASQMCIDGAI7SysX5vM='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RjWJDNwf51etVLiRCDfEcHrztjwtg1G4tjPbKsMCnYs='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -50,6 +50,8 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
 .onbbt{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:8px}.onbbt .btn{min-height:44px}.onbmic{display:inline-flex;align-items:center;gap:6px}.onbmic.on{background:var(--pink);color:#fff;border-color:var(--pink)}
 .onbok{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(124,240,160,.08);border:1px solid rgba(124,240,160,.3);font-size:14px}.onbok ul{margin:4px 0 6px;padding-left:18px}.onbok li{margin:3px 0}
 .prio{display:flex;align-items:center;gap:6px;margin:6px 0 0}.pbt{width:44px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}.pbt[disabled]{opacity:.3;cursor:default}
+.onbq{background:rgba(143,211,255,.08);border-color:rgba(143,211,255,.3)}
+.askbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 14px}.askt{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid rgba(143,211,255,.35);background:rgba(143,211,255,.08);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}.askst{color:var(--sky);font-size:18px}.askm{width:52px;height:52px;border-radius:16px;border:0;background:var(--pink);color:#fff;display:grid;place-items:center;cursor:pointer}
 </style>
 </head>
 <body>
@@ -381,7 +383,7 @@ nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,
   <div class="top"><div class="brand" id="brand"><svg class="bus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#8fd3ff" stroke-opacity=".4" stroke-width="1.5"/><g class="ag"><path d="M12 3.6l2.5 8.4h-5z" fill="#ff5c8a"/><path d="M12 20.4l-2.5-8.4h5z" fill="#8fd3ff"/></g><circle cx="12" cy="12" r="1.3" fill="#0a2540"/></svg><span>Ru<b>mo</b></span></div><div style="display:flex;align-items:center"><div class="muted" id="hoje"></div><button class="bell" id="bell" data-a="dicas" aria-label="Avisos e dicas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN"></b></button></div></div>
   <main id="v"></main>
 </div>
-<button class="fab" id="fab" aria-label="Lançar gasto ou entrada">+</button>
+<button class="fab" id="fab" aria-label="Falar com o Rumo ou lançar">+</button>
 <nav id="nav">
   <button class="tab on" data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Início</button>
   <button class="tab" data-t="faturas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Faturas</button>
@@ -785,7 +787,7 @@ function aperto(){try{const pr=projecao(S);return saldoAtual(S)<0||pr.some(p=>p.
 const horasLinha=(v,pre)=>{const t=horasPorTrab(v);return t?`<p class="horas">${RELOGIO}<span>${pre||'Custa'} ${t}.</span></p>`:'';};
 /* ---------- telas ---------- */
 let aba='inicio',config=false;
-const VERSAO='1.33';
+const VERSAO='1.35';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -793,7 +795,7 @@ const iaEndereco=()=>S.iaOff||iaEsgotada()?'':(S.iaUrl||IA_PADRAO);
 function iaEsgotada(){const u=S.iaUso||{};return u.dia===hojeS()&&u.n>=IA_LIMITE_DIA;}
 function iaConta(){const h=hojeS();S.iaUso=S.iaUso&&S.iaUso.dia===h?{dia:h,n:S.iaUso.n+1}:{dia:h,n:1};}
 let dev=(()=>{try{return localStorage.getItem('rumo.dev')==='1';}catch(e){return false;}})(),devToques=[];
-function render(){try{render0();}catch(err){console.error(err);$('v').innerHTML=`<div class="card" style="margin-top:20px"><h2>Algo deu errado ao abrir esta tela</h2>
+function render(){if(recO){recO.cancelar();recO=null;}try{render0();}catch(err){console.error(err);$('v').innerHTML=`<div class="card" style="margin-top:20px"><h2>Algo deu errado ao abrir esta tela</h2>
   <p class="muted">Seus dados continuam guardados. Exporte um backup e me avise. Se o problema começou depois de importar um arquivo, você pode desfazer.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar backup</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer importação</button>':'';}catch(e){return '';}})()}<button class="btn sm ghost" data-t="inicio">Voltar ao Início</button></div>
   <p class="muted" style="font-size:12px;margin-top:10px">${esc(String(err&&err.message||err)).slice(0,120)}</p></div>`;}}
@@ -865,7 +867,8 @@ function vOnb(){const st=ONB[onb],n=ONB.length,last=onb===n-1;
 // Preenche a configuração com o que a IA entendeu. Tudo entra marcado como "sugerido pela IA" para a pessoa conferir.
 function onbAplicarCfg(c){const feito=[],falta=[],cm=ymOf(hojeS());
   for(const o of c.objetivos){if(onbLista.some(x=>norm(x.nome)===norm(o.nome)))continue;
-    if(!(o.valor>0)){if(!onbObj.nome){onbObj={meses:prazoPerto(o.meses),nome:o.nome};falta.push({t:`Objetivo <b>${esc(o.nome)}</b>: falta dizer quanto precisa`,foco:'obv'});}continue;}
+    if(!(o.valor>0)){if(norm(onbObj.nome||'')===norm(o.nome))continue;if(!String(onbObj.nome||'').trim()&&!num(onbObj.valor)){onbObj={meses:prazoPerto(o.meses),nome:o.nome};falta.push({t:`Objetivo <b>${esc(o.nome)}</b>: falta dizer quanto precisa`,foco:'obv'});}else falta.push({t:`Objetivo <b>${esc(o.nome)}</b>: falta o valor (complete depois de adicionar o de cima)`});continue;}
+    if(norm(onbObj.nome||'')===norm(o.nome)&&!num(onbObj.valor)){onbObj={...onbObj,valor:o.valor,meses:prazoPerto(o.meses)};feito.push(`Objetivo <b>${esc(o.nome)}</b> · ${brl0(o.valor)} (no formulário abaixo)`);continue;}
     if(onbLista.length>=8)continue;onbLista.push({nome:o.nome,valor:o.valor,meses:prazoPerto(o.meses)});feito.push(`Objetivo <b>${esc(o.nome)}</b> · ${brl0(o.valor)} em ${przTxt(prazoPerto(o.meses))}`);}
   for(const r of c.rendas){if(S.rendas.some(y=>norm(y.nome)===norm(r.nome)))continue;
     if(!(r.valor>0)){falta.push({t:`Renda <b>${esc(r.nome)}</b>: falta o valor`,k:'rendas',pre:{nome:r.nome,...(r.dias[0]?{dia:r.dias[0]}:{}),...(r.hd>0?{hd:r.hd,ds:r.ds||5}:{}),...(r.trabalho===false?{horas:0}:{})}});continue;}
@@ -879,7 +882,7 @@ function onbAplicarCfg(c){const feito=[],falta=[],cm=ymOf(hojeS());
   if(c.cartao){const k=c.cartao;if(k.usa===false){S.semCartao=true;feito.push('Não usa cartão de crédito');}else{if(k.usa===true)S.semCartao=false;const p=[];if(k.vence){S.diaFatura=k.vence;p.push('vence dia '+k.vence);}if(k.fecha){S.diaFechamento=k.fecha;p.push('fecha dia '+k.fecha);}if(k.fatura>0){onbFat=k.fatura;p.push('próxima fatura '+brl0(k.fatura));}if(p.length)feito.push('Cartão · '+p.join(' · '));}}
   save();return {feito,falta};}
 async function onbIA(){const t=$('onbt'),st=$('onbiast'),fr=(t&&t.value||'').trim();if(!fr)return;if(ehAjuda(fr)){$('onbresp').innerHTML=`<div class="card" style="margin:10px 0 0;padding:14px">${ajudaHtml(true)}</div>`;return;}
-  if(ONB[onb].id==='obj'&&(String(onbObj.nome||'').trim()||num(onbObj.valor))&&!ehPergunta(fr)){st.innerHTML=`Você já está preenchendo <b>${esc(onbObj.nome||'um objetivo')}</b> abaixo. Toque em <b>+ Adicionar e escolher outro</b> para guardar esse, ou em <b>Limpar e começar outro</b> para trocar.`;return;}
+  if(ONB[onb].id==='obj'&&onbObj.modelo&&!ehPergunta(fr)){st.innerHTML=`Você escolheu o modelo <b>${esc(onbObj.modelo)}</b> abaixo. Toque em <b>+ Adicionar e escolher outro</b> para guardar esse, ou em <b>Limpar e começar outro</b> para trocar.`;return;}
   st.textContent='Entendendo com a IA…';const res=await iaEntender(fr,{aba:'configurar',passo:ONB[onb].id,ultima:''});
   if(res.erro){st.textContent=`Não consegui agora (${res.erro}). Preencha pelos campos acima.`;return;}
   if(res.acao==='pergunta'&&res.pergunta){$('onbresp').innerHTML=res.pergunta.tema==='app'||!res.pergunta.txt?`<div class="card" style="margin:10px 0 0;padding:14px">${ajudaHtml(true)}</div>`:`<div class="card" style="margin:10px 0 0;padding:14px">${respostaHtml(res)}</div>`;st.textContent='';return;}
@@ -888,14 +891,36 @@ async function onbIA(){const t=$('onbt'),st=$('onbiast'),fr=(t&&t.value||'').tri
   if(!feito.length&&!falta.length){st.textContent='Não achei nada novo para preencher nessa frase. Tente dizer o nome e o valor, como no exemplo.';return;}
   render();const t2=$('onbt');if(t2)t2.value=fr;
   $('onbiast').innerHTML='';$('onbresp').innerHTML=`<div class="onbok">${feito.length?`<b>A IA entendeu:</b><ul>${feito.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${falta.length?`<b>Falta completar:</b><ul>${falta.map((x,i)=>`<li>${x.t}${x.k?` <button type="button" class="lnk" data-a="onbcompl" data-v="${i}" style="min-height:0;padding:0">completar ›</button>`:''}</li>`).join('')}</ul>`:''}<p class="muted" style="margin:6px 0 0;font-size:13px">O que veio da IA fica marcado até você abrir e salvar.</p></div>`;
-  onbFalta=falta;const fo=falta.find(x=>x.foco);if(fo)setTimeout(()=>$(fo.foco)?.focus(),80);}
+  onbFalta=falta;const fo=falta.find(x=>x.foco);if(fo)setTimeout(()=>$(fo.foco)?.focus(),80);
+  const c=res.configurar,usados=[...c.objetivos.map(o=>o.valor),...c.rendas.map(r=>r.valor),...c.fixas.map(f=>f.valor),c.cartao?c.cartao.fatura:0].filter(v=>v>0);
+  const sobra=[...new Set(valoresFrase(fr).filter(v=>!usados.some(u=>Math.abs(u-v)<1)))].slice(0,2);
+  if(sobra.length&&ONB[onb].id==='obj')$('onbresp').insertAdjacentHTML('beforeend',`<div class="onbok onbq"><b>Também ouvi ${sobra.map(v=>brl0(v)).join(' e ')}.</b> É outro objetivo?<div class="chips" style="margin-top:6px">${sobra.map(v=>`<button type="button" class="chip" data-a="onbvalobj" data-v="${v}">Criar objetivo de ${brl0(v)}</button>`).join('')}</div></div>`);}
 let onbFalta=[];
+// Valores em dinheiro ditos na frase ("100 mil", "R$ 2.500"), sem contar dias, meses, horas e parcelas.
+function valoresFrase(t){const out=[],re=/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*(mil\b|k\b)?/gi;const n=norm(t);let m;
+  while((m=re.exec(n))){const antes=n.slice(Math.max(0,m.index-5),m.index),depois=n.slice(re.lastIndex,re.lastIndex+9);
+    if(/dia\s*$/.test(antes)||/^\s*(mes|meses|ano|anos|hora|horas|h\b|dia|dias|vez|vezes|x\b|parcela|semana)/.test(depois))continue;
+    let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));if(m[2])v*=1000;if(v>=20)out.push(v);}
+  return out;}
+// Escuta com pausa: o navegador costuma encerrar na primeira pausa de 1 segundo; aqui ele religa e só termina
+// depois de "pausa" ms sem fala, ou quando a pessoa toca em Parar. o.texto recebe o texto inteiro a cada pedaço.
+function escutar(o){let base='',parcial='',vivo=true,timer=null,r=null;
+  const junta=()=>(base+' '+parcial).replace(/\s+/g,' ').trim();
+  const fim=(motivo)=>{if(!vivo)return;vivo=false;clearTimeout(timer);try{r&&r.stop();}catch(e){}o.fim(junta(),motivo);};
+  const arma=()=>{clearTimeout(timer);timer=setTimeout(()=>fim('pausa'),o.pausa);};
+  const liga=()=>{try{r=new SR();}catch(e){fim('erro');return;}r.lang='pt-BR';r.interimResults=true;r.continuous=true;
+    r.onresult=e=>{let fin='',tmp='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=' '+t;else tmp+=' '+t;}
+      if(fin){base=(base+' '+fin).trim();}parcial=tmp.trim();o.texto(junta());arma();};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){o.erro('Permita o microfone nas configurações do navegador.');fim('erro');}};
+    r.onend=()=>{if(!vivo)return;if(parcial){base=(base+' '+parcial).trim();parcial='';}setTimeout(()=>{if(vivo)liga();},120);};
+    try{r.start();}catch(e){fim('erro');}};
+  liga();arma();return {parar:()=>fim('parou'),cancelar:()=>{vivo=false;clearTimeout(timer);try{r&&r.stop();}catch(e){}}};}
 let recO=null;
-function ouvirOnb(){if(recO){try{recO.stop();}catch(e){}return;}try{recO=new SR();}catch(e){return;}recO.lang='pt-BR';recO.interimResults=true;
-  recO.onresult=e=>{$('onbt').value=[...e.results].map(r=>r[0].transcript).join(' ');};
-  recO.onerror=e=>{$('onbiast').textContent=e.error==='not-allowed'?'Permita o microfone nas configurações do navegador.':'Não entendi, tente de novo.';};
-  recO.onend=()=>{recO=null;$('onbmic')?.classList.remove('on');if($('onbt')?.value.trim())onbIA();};
-  $('onbmic').classList.add('on');$('onbiast').textContent='Ouvindo…';try{recO.start();}catch(e){recO=null;}}
+function ouvirOnb(){if(recO){recO.parar();return;}const b=$('onbmic'),t=$('onbt'),ini=(t.value||'').trim();
+  const lab=x=>{const sp=b&&b.querySelector('span');if(sp)sp.textContent=x;};
+  b.classList.add('on');lab('Parar');$('onbiast').textContent='Ouvindo… pode falar com calma. Toque em Parar quando terminar.';
+  recO=escutar({pausa:4000,texto:x=>{t.value=(ini?ini+' ':'')+x;},erro:m=>{$('onbiast').textContent=m;},
+    fim:(x,motivo)=>{recO=null;b.classList.remove('on');lab('Falar');if(motivo==='erro')return;if(!x){$('onbiast').textContent='Não ouvi nada. Toque em Falar e tente de novo.';return;}t.value=(ini?ini+' ':'')+x;onbIA();}});}
 function onbAplicar(d){if(!d||typeof d!=='object')return 0;let n=0;
   if(d.saldo!==undefined&&d.saldo!==null&&Number.isFinite(Number(d.saldo))){S.saldo=Math.round(Number(d.saldo)*100)/100;S.saldoData=hojeS();n++;}
   for(const k of ['rendas','fixas'])for(const x of (Array.isArray(d[k])?d[k]:[]).slice(0,20)){const nome=vTxt(x&&x.nome),valor=vNum(x&&x.valor),dia=parseInt(x&&x.dia);
@@ -958,7 +983,8 @@ function vInicio(){const pr=projecao(S),cm=pr[0].m,t=hojeS(),dia=Number(t.slice(
     ${passos.map(([t,ok,ab,d])=>`<div class="row"><span class="chk ${ok?'on':''}" aria-hidden="true">${ok?'✓':''}</span><div class="grow">${t}<div class="muted">${d}</div></div>${ok?'':`<button class="btn sm" data-a="ir" data-v="${ab}">Fazer</button>`}</div>`).join('')}
     ${!passos[2][1]?'<button class="btn sm ghost" data-a="semcartao" style="margin-top:6px">Não uso cartão de crédito</button>':''}</div>`:'';
   const saldoPend=S.saldoPend&&!(Number(S.saldoTs)>S.saldoPend)&&!S.exemplo?`<div class="card spend"><h2>Quando puder: quanto tem na conta?</h2><p class="muted" style="margin-top:0">Com o saldo de hoje, a previsão parte do lugar certo. Pode ser aproximado, ou toque no + e diga algo como "tenho 650 na conta".</p><div class="money"><span>R$</span><input id="sdp" data-money inputmode="numeric" placeholder="0,00" aria-label="Saldo em conta hoje"></div><label class="ck"><input type="checkbox" id="sdpneg"> Está negativo (cheque especial)</label><button type="button" class="btn sm" data-a="saldook" style="margin-top:10px">Salvar saldo</button></div>`:'';
-  return `${saldoPend}${guia}
+  const ask=iaEndereco()?`<div class="askbar"><button type="button" class="askt" data-a="abrirIA"><span class="askst">✦</span><span>Pergunte ou peça ao Rumo</span></button>${SR?`<button type="button" class="askm" data-a="abrirIAmic" aria-label="Falar com o Rumo">${MICSVG}</button>`:''}</div>`:'';
+  return `${ask}${saldoPend}${guia}
   ${(()=>{const tetoT=catsCaixa(S).reduce((a,c)=>a+Math.max(num(c.teto),0),0),fr=tetoT?Math.max(0,Math.min(1,livre/tetoT)):0,pc=Math.round(fr*100),low=fr<.2||pr[0].fim<0;
   return `<div class="hero"><div class="mare${low?' low':''}" style="--n:${Math.max(pc,4)}%"><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q12.5 0 25 7 T50 7 T75 7 T100 7 T125 7 T150 7 T175 7 T200 7 V14 H0Z"/></svg></div>
   <div class="hin"><div class="muted">Pode gastar hoje</div><div class="big num" data-cnt="${hojeV.toFixed(2)}">${brl(hojeV)}</div>
@@ -1282,16 +1308,16 @@ async function rodarIA(frase,origem){if(!frase||!$('lt'))return;if(ehAjuda(frase
   const res=await iaEntender(frase);const local=parse(frase);
   S.iaLog=[{frase,local:{tipo:local.tipo,valor:local.valor||null,cat:local.cat,pag:local.pag,n:local.n,data:hojeS()},ia:res.d||null,itens:res.lista||null,acao:res.acao||null,extra:res.acao&&res.acao!=='lancar'?JSON.stringify(res[res.acao==='comprar'?'compra':res.acao]||{}).slice(0,120):'',erro:res.erro||null,ms:res.ms},...(S.iaLog||[])].slice(0,10);save();
   if(!$('lt')||$('lt').value!==frase)return;
-  if(res.erro){const e=String(res.erro);$('micst').textContent=/código de acesso|limite de hoje/.test(e)?`IA: ${e}. Usei o leitor simples; confira os campos.`:ehPergunta(frase)&&!parse(frase).valor?'A IA não respondeu agora, e para perguntas eu preciso dela. Tente de novo em instantes.':'A IA não respondeu agora; usei o leitor simples. Confira os campos.';return;}
+  if(res.erro){const e=String(res.erro);$('micst').textContent=/código de acesso|limite de hoje/.test(e)?`IA: ${e}. Usei o leitor simples; confira os campos.`:ehPergunta(frase)&&!parse(frase).valor?'A IA não respondeu agora, e para perguntas eu preciso dela. Tente de novo em instantes.':'A IA não respondeu agora; usei o leitor simples. Confira os campos.';if(parse(frase).valor)mostrarForm();return;}
   if(res.acao!=='lancar'&&mostrarAcao(res,origem!=='digitando')){if(res.acao==='pergunta'&&origem==='voz'&&res.pergunta?.txt)falar(res.pergunta.txt);return;}
-  $('iaacao').innerHTML='';$('lform').classList.remove('hide');
+  $('iaacao').innerHTML='';mostrarForm();
   const L=res.lista||[res.d];preencher(L[0]);iaUltima=descrever(res);
   if(L.length>1){iaVarios=L;const semValor=L.some(x=>!x.valor);
     $('micst').innerHTML=`<div class="card" style="margin:10px 0 0;padding:14px"><b>Entendi ${L.length} lançamentos:</b>${L.map((x,i)=>`<div class="muted" style="margin-top:6px">${i+1}. ${resumo(x)}</div>`).join('')}
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${semValor?'':`<button type="button" class="btn sm" data-a="iatodos">Salvar os ${L.length}</button>`}<button type="button" class="btn sm ghost" data-a="iaum">Revisar um por um</button></div>
       ${semValor?'<p class="muted" style="margin:8px 0 0">Um deles veio sem valor, então revise um por um.</p>':''}</div>`;return;}
   iaVarios=null;$('micst').innerHTML=`<span class="pos">Preenchido pela IA em ${(res.ms/1000).toFixed(1)} s.</span> Confira e toque em Salvar.`;}
-const EXEMPLOS={inicio:['o que você faz?','onde estou gastando mais?','quanto posso gastar hoje?','gastei 30 no uber','paguei a internet'],faturas:['a fatura de janeiro veio 2.100','comprei um tênis de 300 em 3x'],comprar:['posso comprar uma TV de 2 mil em 10x?','e se eu for demitido?'],metas:['como chego mais rápido no meu objetivo?','quero juntar 5 mil para viajar','guardei 200 na reserva'],ajustes:['a internet subiu para 120','lazer pode ser 400 por mês','meu saldo agora é 850']};
+const EXEMPLOS={inicio:['o que você faz?','onde estou gastando mais?','me faz uma análise do mês','como foi meu mês passado?','gastei 30 no uber','paguei a internet'],faturas:['a fatura de janeiro veio 2.100','comprei um tênis de 300 em 3x'],comprar:['posso comprar uma TV de 2 mil em 10x?','e se eu for demitido?'],metas:['como chego mais rápido no meu objetivo?','quero juntar 5 mil para viajar','guardei 200 na reserva'],ajustes:['a internet subiu para 120','lazer pode ser 400 por mês','meu saldo agora é 850']};
 let iaVarios=null,filaIA=[],feitosIA=[],iaPend=null,iaUltima='';
 // Resumo curto da última ação, mandado à IA para entender continuações ("e em 12x?"). Só a ação, nunca saldo ou renda.
 function descrever(r){if(!r)return '';const c=r.compra;
@@ -1468,10 +1494,11 @@ function divisao(it){const cm=ymOf(hojeS()),v=num(it.valor),pr=projecao(S),ms=me
 /* ---------- folhas ---------- */
 let fT=null;
 function abrir(html){clearTimeout(fT);const sh=$('sheet');sh.classList.remove('out');$('panel').style.transform='';$('panel').innerHTML='<div class="grab" aria-hidden="true"><i></i></div>'+html;sh.classList.add('on');}
-function fechar(rapido){calar();const sh=$('sheet');if(sh.classList.contains('on')){sh.classList.remove('on');if(rapido!==true&&!RM()){sh.classList.add('out');clearTimeout(fT);fT=setTimeout(()=>sh.classList.remove('out'),220);}}filaIA=[];feitosIA=[];iaVarios=null;iaPend=null;}
+function fechar(rapido){calar();if(rec){const r0=rec;rec=null;r0.cancelar();$('mic')?.classList.remove('on');}const sh=$('sheet');if(sh.classList.contains('on')){sh.classList.remove('on');if(rapido!==true&&!RM()){sh.classList.add('out');clearTimeout(fT);fT=setTimeout(()=>sh.classList.remove('out'),220);}}filaIA=[];feitosIA=[];iaVarios=null;iaPend=null;}
+function mostrarForm(){$('lform')?.classList.remove('hide');$('lmao')?.classList.add('hide');}
 function sheetLancar(){const vr=S.vr.ativo;
   const ia=!!iaEndereco();abrir(`<h2 style="font-size:24px">${ia?'Fale com o Rumo':'Lançar'}</h2>
-  <label for="lt">${ia?'Um gasto, uma pergunta, "posso comprar...?" ou "paguei a internet"':'Fale ou escreva como falaria'}</label><div style="display:flex;gap:8px"><input id="lt" maxlength="300" placeholder="${ia?'Ex.: posso comprar uma TV de 2 mil?':'Ex.: 45 no mercado no VR'}" autocomplete="off"><button class="mic" id="mic" data-a="mic" aria-label="Falar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>${ia?`<div class="chips" style="margin-top:8px">${(EXEMPLOS[aba]||EXEMPLOS.inicio).map(t=>`<button type="button" class="chip" style="min-height:40px;padding:4px 12px;font-size:14px" data-a="iaex" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<div class="muted" id="micst"></div><div id="iaacao"></div><div id="lform">
+  <label for="lt">${ia?'Pergunte, peça uma análise ou conte um gasto':'Fale ou escreva como falaria'}</label><div style="display:flex;gap:8px"><input id="lt" maxlength="300" placeholder="${ia?'Ex.: posso comprar uma TV de 2 mil?':'Ex.: 45 no mercado no VR'}" autocomplete="off"><button class="mic" id="mic" data-a="mic" aria-label="Falar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>${ia?`<div class="chips" style="margin-top:8px">${(EXEMPLOS[aba]||EXEMPLOS.inicio).map(t=>`<button type="button" class="chip" style="min-height:40px;padding:4px 12px;font-size:14px" data-a="iaex" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<div class="muted" id="micst"></div><div id="iaacao"></div>${ia?'<button type="button" class="lnk" id="lmao" data-a="lmao">Lançar à mão ›</button>':''}<div id="lform" class="${ia?'hide':''}">
   <input type="hidden" id="ltp" value="gasto"><input type="hidden" id="lc" value="${esc((S.cats.find(c=>c.id==='outros')||S.cats[0]||{}).id||'')}"><input type="hidden" id="lpg" value="conta">
   <div class="seg" style="margin-top:14px" role="group" aria-label="Tipo"><button type="button" data-a="tipo" data-v="gasto">Gasto</button><button type="button" data-a="tipo" data-v="entrada">Entrada</button></div>
   <div class="fld"><label for="lv">Valor <span class="req">*</span></label><div class="money big2"><span>R$</span><input id="lv" data-money inputmode="numeric" placeholder="0,00"></div><p class="err"></p></div>
@@ -1489,11 +1516,10 @@ function sheetLancar(){const vr=S.vr.ativo;
   syncL();if(!SR)$('mic').classList.add('hide');if(autoMic&&SR)ouvir();else setTimeout(()=>$('lt')?.focus(),50);autoMic=false;}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MICSVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';let rec=null,autoMic=false;
-function ouvir(){if(rec){try{rec.stop();}catch(e){}return;}try{rec=new SR();}catch(e){return;}rec.lang='pt-BR';rec.interimResults=true;
-  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');$('lt').value=t;$('lt').dispatchEvent(new Event('input',{bubbles:true}));};
-  rec.onerror=e=>{$('micst').textContent=e.error==='not-allowed'?'Permita o microfone nas configurações do navegador.':'Não entendi, tente de novo.';};
-  rec.onend=()=>{rec=null;$('mic')&&$('mic').classList.remove('on');if($('micst')&&$('micst').textContent==='Ouvindo…')$('micst').textContent='Confira os campos e toque em Salvar.';if(!S.iaOff&&$('lt'))rodarIA($('lt').value,'voz');};
-  $('mic').classList.add('on');$('micst').textContent='Ouvindo…';try{rec.start();}catch(e){rec=null;}}
+function ouvir(){if(rec){rec.parar();return;}
+  $('mic').classList.add('on');$('micst').textContent='Ouvindo…';
+  rec=escutar({pausa:2500,texto:x=>{$('lt').value=x;$('lt').dispatchEvent(new Event('input',{bubbles:true}));},erro:m=>{$('micst').textContent=m;},
+    fim:(x,motivo)=>{rec=null;$('mic')&&$('mic').classList.remove('on');if(motivo==='erro')return;if($('micst')&&$('micst').textContent==='Ouvindo…')$('micst').textContent='Confira os campos e toque em Salvar.';if(x&&!S.iaOff&&$('lt'))rodarIA($('lt').value,'voz');}});}
 function syncL(){const t=$('ltp').value,pg=$('lpg').value,c=$('lc').value;
   $('panel').querySelectorAll('[data-a="tipo"]').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
   $('panel').querySelectorAll('[data-a="cat"]').forEach(b=>b.classList.toggle('on',b.dataset.v===c));
@@ -1534,13 +1560,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='onbmais'){const nome=String(onbObj.nome||'').trim(),valor=num(onbObj.valor);if(!nome||!(valor>0)){$('onberr').textContent=!nome?'Dê um nome ao objetivo antes de adicionar outro.':'Informe quanto precisa antes de adicionar outro.';return;}if(num(onbObj.guardado)>valor){$('obgerr').textContent='O que já tem guardado não pode passar do valor do objetivo.';return;}
     if(onbLista.length>=8){$('onberr').textContent='Já são 8 objetivos. Os outros você cria depois na aba Objetivos.';return;}
     onbLista.push({...onbObj,nome:nome.slice(0,40),valor});onbObj={meses:12};render();toast(`${nome} adicionado`);setTimeout(()=>$('obn')?.focus(),60);return;}
+  if(a==='onbvalobj'){const v=+b.dataset.v;if(String(onbObj.nome||'').trim()&&num(onbObj.valor)){onbLista.push({...onbObj,nome:String(onbObj.nome).trim().slice(0,40),valor:num(onbObj.valor)});}onbObj={meses:12,valor:v};render();toast('Dê um nome a esse objetivo');setTimeout(()=>$('obn')?.focus(),80);return;}
   if(a==='onbcompl'){const x=onbFalta[+b.dataset.v];if(x&&x.k){sheetItem(x.k,-1,x.pre);}return;}
   if(a==='onbia'){onbIA();return;}
   if(a==='onblimpa'){const t=$('onbt');if(t){t.value='';t.focus();}$('onbresp').innerHTML='';$('onbiast').textContent='A IA preenche os campos e você confere. Ou preencha abaixo.';return;}
   if(a==='onblimpaobj'){onbObj={meses:12};render();setTimeout(()=>$('obn')?.focus(),60);return;}
   if(a==='onbmic'){ouvirOnb();return;}
   if(a==='onbtira'){onbLista.splice(+b.dataset.v,1);render();return;}
-  if(a==='onbtpl'){const t=TPL().find(x=>x.id===b.dataset.v);if(t){onbObj={...onbObj,tpl:t.id,nome:t.nome,valor:t.valor,fora:!!t.fora,meses:prazoPerto(mDiff(ymOf(hojeS()),t.prazo))};render();}return;}
+  if(a==='onbtpl'){const t=TPL().find(x=>x.id===b.dataset.v);if(t){onbObj={...onbObj,tpl:t.id,modelo:t.nome,nome:t.nome,valor:t.valor,fora:!!t.fora,meses:prazoPerto(mDiff(ymOf(hojeS()),t.prazo))};render();}return;}
   if(a==='onbpraz'){onbObj.meses=+b.dataset.v;render();return;}
   if(a==='onbvolta'){if(onb>0)onb--;else config=false;trans(()=>{render();try{scrollTo(0,0);}catch(err){}},'b');return;}
   if(a==='onbcartao'){S.semCartao=b.dataset.v==='nao';save();render();return;}
@@ -1597,6 +1624,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='horason'){S.horasOn=b.dataset.v==='1';save();render();return;}
   if(a==='onbhoras'){S.horasSem=+b.dataset.v;save();render();return;}
   if(a==='rotam'){const i=+b.dataset.i;document.querySelectorAll('.rm').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));document.querySelectorAll('.rota .dot').forEach(c=>c.classList.toggle('sel',+c.dataset.i===i));if($('rotad'))$('rotad').innerHTML=rotaDet(i);return;}
+  if(a==='lmao'){mostrarForm();setTimeout(()=>$('lv')?.focus(),30);return;}
+  if(a==='abrirIA'){sheetLancar();return;}
+  if(a==='abrirIAmic'){autoMic=true;sheetLancar();return;}
   if(a==='fale'){sheetLancar();const t=$('lt');if(t){t.value=b.dataset.v;clearTimeout(iaT);rodarIA(t.value,'enter');}return;}
   if(a==='orig'){$('lor').value=$('lor').value===b.dataset.v?'':b.dataset.v;syncL();return;}
   if(a==='empm'){$('empm').value=b.dataset.v;syncL();return;}
@@ -1618,7 +1648,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
     toast('Lançado');iaVarios=null;
     if(filaIA.length){feitosIA.push(l);proximoFila();render();return;}
     const ls=[...feitosIA,l];feitosIA=[];telaAnotado(ls);return;}
-  if(a==='ialanc'){$('iaacao').innerHTML='';$('lform').classList.remove('hide');const L=(iaPend&&iaPend.lista)||[];if(L.length)preencher(L[0]);iaPend=null;return;}
+  if(a==='ialanc'){$('iaacao').innerHTML='';mostrarForm();const L=(iaPend&&iaPend.lista)||[];if(L.length)preencher(L[0]);iaPend=null;return;}
   if(a==='iacomprar'){const c=iaPend&&iaPend.compra;if(c)irComprar(c);return;}
   if(a==='iasaida'){const t=iaPend&&iaPend.saida;if(t)irSaida(t.tipo);return;}
   if(a==='iaabrir'){const t=iaPend&&iaPend.abrir;if(t)irAba(t.aba);return;}
@@ -1682,7 +1712,7 @@ document.addEventListener('input',e=>{const el=e.target;
   else if(el.dataset&&el.dataset.money!==undefined){const d=el.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,10);el.value=d?(parseInt(d,10)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
     if(el.id==='lv'&&el.classList.contains('bad')&&num(el.value)>0){el.classList.remove('bad');el.closest('.fld').querySelector('.err').textContent='';}if(el.id==='lv'){syncL();}}
   if(el.dataset&&el.dataset.r&&el.classList.contains('bad'))checar(el);
-  if(el.id==='lt'){const p=parse(el.value);$('ltp').value=p.tipo;if(p.valor){$('lv').value=fmtMoney(p.valor);$('lv').classList.remove('bad');}if(p.cat)$('lc').value=p.cat;$('lpg').value=(p.pag==='vr'&&!S.vr.ativo)?'conta':p.pag;$('ln').value=p.n;if($('iaacao')?.querySelector('.ajl')){$('iaacao').innerHTML='';$('lform').classList.remove('hide');}if(ehAjuda(el.value)){syncL();clearTimeout(iaT);mostrarAjuda();return;}if(!iaEndereco()&&ehPergunta(el.value)&&!p.valor&&!RETRO_RX.test(norm(el.value))&&$('micst'))$('micst').textContent='Perguntas abertas precisam da IA ligada (Ajustes → Entender com IA).';if(RETRO_RX.test(norm(el.value))&&$('micst')){$('micst').innerHTML='<button type="button" class="btn sm" data-a="retro" data-v="'+(/passado/.test(norm(el.value))?addM(ymOf(hojeS()),-1):ymOf(hojeS()))+'">Ver a retrospectiva do mês</button>';}if($('lor')){$('lor').value=p.tipo==='entrada'?(p.origem||''):'';if(p.empN)$('empn').value=p.empN;}syncL();clearTimeout(iaT);if(iaEndereco()&&!rec&&el.value.trim().length>=4)iaT=setTimeout(()=>rodarIA(el.value,'digitando'),1300);return;}
+  if(el.id==='lt'){const p=parse(el.value);if(p.valor&&!ehPergunta(el.value)&&!$('iaacao')?.innerHTML.trim())mostrarForm();$('ltp').value=p.tipo;if(p.valor){$('lv').value=fmtMoney(p.valor);$('lv').classList.remove('bad');}if(p.cat)$('lc').value=p.cat;$('lpg').value=(p.pag==='vr'&&!S.vr.ativo)?'conta':p.pag;$('ln').value=p.n;if($('iaacao')?.querySelector('.ajl')){$('iaacao').innerHTML='';$('lform').classList.remove('hide');}if(ehAjuda(el.value)){syncL();clearTimeout(iaT);mostrarAjuda();return;}if(!iaEndereco()&&ehPergunta(el.value)&&!p.valor&&!RETRO_RX.test(norm(el.value))&&$('micst'))$('micst').textContent='Perguntas abertas precisam da IA ligada (Ajustes → Entender com IA).';if(RETRO_RX.test(norm(el.value))&&$('micst')){$('micst').innerHTML='<button type="button" class="btn sm" data-a="retro" data-v="'+(/passado/.test(norm(el.value))?addM(ymOf(hojeS()),-1):ymOf(hojeS()))+'">Ver a retrospectiva do mês</button>';}if($('lor')){$('lor').value=p.tipo==='entrada'?(p.origem||''):'';if(p.empN)$('empn').value=p.empN;}syncL();clearTimeout(iaT);if(iaEndereco()&&!rec&&el.value.trim().length>=4)iaT=setTimeout(()=>rodarIA(el.value,'digitando'),1300);return;}
   if(['ln','ldt'].includes(el.id)){syncL();return;}
   if(el.id==='empn'||el.id==='empi'){syncL();return;}
   if(el.id==='onfat'){onbFat=num(el.value);return;}
