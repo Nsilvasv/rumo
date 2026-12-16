@@ -1,0 +1,30 @@
+import w from './_worker.mjs';
+const out=[];const ok=(n,c)=>out.push((c?'OK  ':'FALHA ')+n);
+const AI={run:async()=>({response:{acao:'lancar',itens:[{tipo:'gasto',valor:45,categoria:'Comida',pagamento:'conta',parcelas:1,data:'2026-12-14',descricao:'Mercado'}]}})};
+let ip=0;const O='https://nsilvasv.github.io';
+const req=(body,h={})=>new Request('https://x.workers.dev/',{method:'POST',headers:{Origin:O,'Content-Type':'application/json','CF-Connecting-IP':'2.2.2.'+(ip++),...h},body:typeof body==='string'?body:JSON.stringify(body)});
+const b={frase:'gastei 45 no mercado',categorias:['Comida'],hoje:'2026-12-14',aba:'inicio',codigo:'ana456'};
+const kvFalho={get:async()=>{throw new Error('KV caiu')},put:async()=>{throw new Error('429 KV')}};
+let r=await w.fetch(req(b),{AI,CODIGOS:'ana456',RUMO_KV:kvFalho});ok('KV com falha não derruba a IA',r.status===200);
+const kvPutFalha={get:async()=>null,put:async()=>{throw new Error('1 write/s')}};
+r=await w.fetch(req(b),{AI,CODIGOS:'ana456',RUMO_KV:kvPutFalha});ok('escrita no KV falha, IA segue',r.status===200);
+r=await w.fetch(req(b),{CODIGOS:'ana456'});ok('sem binding AI: erro claro com CORS',r.status===502&&r.headers.get('Access-Control-Allow-Origin')===O);
+r=await w.fetch(req('{quebrado'),{AI});ok('JSON quebrado 400',r.status===400);
+r=await w.fetch(req('null'),{AI});ok('corpo null 400',r.status===400);
+r=await w.fetch(req({...b,frase:'x'.repeat(9000)}),{AI});ok('pedido gigante 413',r.status===413);
+r=await w.fetch(req({...b,frase:''}),{AI});ok('frase vazia 400',r.status===400);
+r=await w.fetch(req({...b,codigo:{toString(){return 'ana456'}}}),{AI,CODIGOS:'ana456'});ok('código que não é texto é barrado',r.status===401);
+r=await w.fetch(req({...b,codigo:'ana456 '}),{AI,CODIGOS:'ana456'});ok('espaço no fim do código aceito',r.status===200);
+r=await w.fetch(req({...b,codigo:'ANA456'}),{AI,CODIGOS:'ana456'});ok('maiúscula diferente é barrada (código exato)',r.status===401);
+r=await w.fetch(req(b),{AI,CODIGOS:' , ,'});ok('CODIGOS só com vírgulas = aceita todos',r.status===200);
+r=await w.fetch(new Request('https://x/',{method:'GET',headers:{Origin:O}}),{AI});ok('GET 403',r.status===403);
+const AIlixo={run:async()=>({response:'desculpe, não entendi'})};r=await w.fetch(req(b),{AI:AIlixo});ok('IA sem JSON: erro claro 502',r.status===502&&(await r.json()).erro==='ia_sem_resposta');
+const AIthrow={run:async()=>{throw new Error('timeout')}};r=await w.fetch(req(b),{AI:AIthrow});ok('IA cai: 502 ia_falhou',r.status===502);
+let ok12=0;for(let i=0;i<13;i++){const rr=await w.fetch(new Request('https://x/',{method:'POST',headers:{Origin:O,'CF-Connecting-IP':'9.9.9.9'},body:JSON.stringify(b)}),{AI});if(rr.status===200)ok12++;}
+ok('limite por IP: 12 passam, 13º barra',ok12===12);
+// concorrência: 20 pedidos ao mesmo tempo com KV real em memória
+const m=new Map();const kv={get:async k=>m.get(k)??null,put:async(k,v)=>{m.set(k,v)}};
+const rs=await Promise.all([...Array(20)].map(()=>w.fetch(req(b),{AI,CODIGOS:'ana456',RUMO_KV:kv})));ok('20 pedidos simultâneos respondem',rs.every(x=>x.status===200));
+console.log('contador após 20 simultâneos:',m.get('uso:'+new Date().toISOString().slice(0,10)),'(KV não é atômico: pode contar menos)');
+const t0=Date.now();for(let i=0;i<200;i++)await w.fetch(req(b),{AI,CODIGOS:'ana456',RUMO_KV:kv});console.log('tempo médio do Worker sem a IA:',((Date.now()-t0)/200).toFixed(2),'ms');
+console.log(out.join('\n'));

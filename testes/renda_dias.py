@@ -1,0 +1,62 @@
+"""Renda que cai em mais de um dia: escolha no calendário, divisão do valor, edição, IA e cálculos."""
+import os, json
+from playwright.sync_api import sync_playwright
+RUMO_DIR=os.environ.get('RUMO_DIR','/home/claude/rumo');URL='file://'+RUMO_DIR+'/index.html';PRINTS=RUMO_DIR+'/testes/prints';os.makedirs(PRINTS,exist_ok=True)
+ok=[];falhas=[];erros=[]
+def check(n,c):(ok if c else falhas).append(n)
+def estado(pg):return json.loads(pg.evaluate("localStorage.getItem('rumo.v1')"))
+def worker(route):
+    h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type'}
+    if route.request.method=='OPTIONS':return route.fulfill(status=204,headers=h)
+    route.fulfill(status=200,headers={**h,'Content-Type':'application/json'},body=json.dumps({'ok':True,'acao':'ajustar','itens':[],'ajustar':{'item':'salário','valor':5000}}))
+with sync_playwright() as p:
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844});pg=ctx.new_page()
+    pg.route("**workers.dev**",worker);pg.on('pageerror',lambda e:erros.append(str(e)))
+    pg.goto(URL);pg.wait_for_timeout(300);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(400)
+    s=estado(pg);s['rendas']=[];s['exemplo']=False;s['setup']=True;pg.evaluate("s=>localStorage.setItem('rumo.v1',s)",json.dumps(s));pg.reload();pg.wait_for_timeout(600)
+    pg.click('[data-t="ajustes"]');pg.wait_for_timeout(600)
+    pg.click('[data-a="editar"][data-k="rendas"][data-i="-1"]');pg.wait_for_timeout(400)
+    check('rótulo do total','Quanto recebe no mês' in pg.inner_text('#panel'))
+    pg.fill('#fNome','Salário');pg.fill('#fHd','8');pg.fill('#fValor','400000');pg.dispatch_event('#fValor','input')
+    pg.click('[data-a="diar"][data-d="5"]');pg.wait_for_timeout(150)
+    check('um dia só não pede divisão',pg.locator('[data-sp]').count()==0)
+    pg.click('[data-a="diar"][data-d="20"]');pg.wait_for_timeout(150)
+    check('dois dias marcados',pg.locator('[data-a="diar"].on').count()==2)
+    check('pede o valor do 1º dia',pg.locator('[data-sp="5"]').count()==1)
+    check('sugere metade',pg.input_value('[data-sp="5"]')=='2.000,00')
+    pg.fill('[data-sp="5"]','240000');pg.dispatch_event('[data-sp="5"]','input');pg.wait_for_timeout(100)
+    check('mostra o que falta no dia 20','1.600,00' in pg.inner_text('#fResto'))
+    pg.screenshot(path=PRINTS+'/renda_2dias.png')
+    pg.fill('[data-sp="5"]','500000');pg.dispatch_event('[data-sp="5"]','input');pg.click('[data-a="salvaritem"]');pg.wait_for_timeout(300)
+    check('não salva se passar do total','passou do total' in pg.inner_text('#fSplitErr') and len(estado(pg)['rendas'])==0)
+    pg.fill('[data-sp="5"]','240000');pg.dispatch_event('[data-sp="5"]','input')
+    for d in (10,15):pg.click(f'[data-a="diar"][data-d="{d}"]');pg.wait_for_timeout(80)
+    pg.click('[data-a="diar"][data-d="25"]');pg.wait_for_timeout(200)
+    check('no máximo 4 dias',pg.locator('[data-a="diar"].on').count()==4)
+    for d in (10,15):pg.click(f'[data-a="diar"][data-d="{d}"]');pg.wait_for_timeout(80)
+    check('desmarcar volta para 2',pg.locator('[data-a="diar"].on').count()==2 and pg.input_value('[data-sp="5"]')=='2.400,00')
+    pg.click('[data-a="salvaritem"]');pg.wait_for_timeout(500)
+    r=estado(pg)['rendas'][0] if estado(pg)['rendas'] else {}
+    print('RENDA:',r)
+    check('salva dia 5 e dia 20',r.get('dia')==5 and r.get('valor')==2400 and r.get('extra')==[{'dia':20,'valor':1600}])
+    t=pg.inner_text('#v');check('lista mostra os dois dias e o total','dias 5 e 20' in t and '4.000' in t)
+    check('horas da renda salvas junto',r.get('hd')==8 and r.get('horas')==40)
+    pg.click('[data-a="editar"][data-k="rendas"][data-i="0"]');pg.wait_for_timeout(400)
+    check('editar mostra o total',pg.input_value('#fValor')=='4.000,00' and pg.input_value('[data-sp="5"]')=='2.400,00' and pg.locator('[data-a="diar"].on').count()==2)
+    pg.fill('#fValor','500000');pg.dispatch_event('#fValor','input');pg.wait_for_timeout(100)
+    check('mudar o total recalcula o que falta','2.600,00' in pg.inner_text('#fResto'))
+    pg.click('[data-a="diar"][data-d="20"]');pg.wait_for_timeout(150);check('voltar a 1 dia some a divisão',pg.locator('[data-sp]').count()==0)
+    pg.click('[data-a="salvaritem"]');pg.wait_for_timeout(400);r=estado(pg)['rendas'][0]
+    check('1 dia salva o total',r['dia']==5 and r['valor']==5000 and r.get('extra')==[])
+    pg.click('[data-a="editar"][data-k="rendas"][data-i="0"]');pg.wait_for_timeout(400);pg.click('[data-a="diar"][data-d="5"]');pg.wait_for_timeout(100);pg.click('[data-a="salvaritem"]');pg.wait_for_timeout(300)
+    check('sem dia não salva',estado(pg)['rendas'][0]['dia']==5 and pg.locator('#panel').is_visible())
+    pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+    # duas entradas no Início, uma por dia
+    s=estado(pg);s['rendas'][0].update({'valor':2400,'extra':[{'dia':20,'valor':1600}]});pg.evaluate("s=>localStorage.setItem('rumo.v1',s)",json.dumps(s));pg.reload();pg.wait_for_timeout(600)
+    pg.click('[data-t="ajustes"]');pg.wait_for_timeout(500);pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300)
+    pg.fill('#lt','meu salário agora é 5 mil');pg.press('#lt','Enter');pg.wait_for_timeout(1200)
+    t=pg.inner_text('#iaacao');check('IA mostra o total atual','4.000,00' in t and '5.000,00' in t)
+    pg.click('[data-a="iaexec"][data-op="ajustar"]');pg.wait_for_timeout(400);r=estado(pg)['rendas'][0]
+    check('IA muda o total mantendo a proporção',r['valor']==3000 and r['extra']==[{'dia':20,'valor':2000}])
+    b.close()
+print('OK',len(ok),'FALHAS',falhas,'ERROS',erros)

@@ -1,0 +1,48 @@
+import w from './_worker.mjs';
+let ip=0,ultimo=null;
+const AI=resp=>({run:async(m,o)=>{ultimo=o;return {response:resp};}});
+const req=body=>new Request('https://x.workers.dev/',{method:'POST',headers:{Origin:'https://nsilvasv.github.io','Content-Type':'application/json','CF-Connecting-IP':'2.2.2.'+(ip++)},body:typeof body==='string'?body:JSON.stringify(body)});
+const b={frase:'onde estou gastando mais?',categorias:['Lazer','Comida'],hoje:'2026-12-15',aba:'inicio'};
+const out=[];const ok=(n,c)=>out.push((c?'OK  ':'FALHA ')+n);
+const ctx='Saldo em conta agora: R$ 1.200.\nGastos deste mês por categoria: Lazer R$ 480 de R$ 300, Comida R$ 900.';
+let r=await w.fetch(req({...b,contexto:ctx}),{AI:AI({acao:'pergunta',pergunta:{tema:'financas',resposta:'Lazer passou do limite.'}})});let j=await r.json();
+ok('pergunta volta 200',r.status===200&&j.acao==='pergunta'&&j.pergunta.tema==='financas'&&j.pergunta.resposta==='Lazer passou do limite.');
+const sys=ultimo.messages[0].content;
+ok('resumo entra no prompt',sys.includes('RESUMO DOS NÚMEROS')&&sys.includes('Lazer R$ 480 de R$ 300'));
+ok('esquema tem pergunta',JSON.stringify(ultimo.response_format).includes('"pergunta"')&&JSON.stringify(ultimo.response_format).includes('financas'));
+await w.fetch(req(b),{AI:AI({acao:'pergunta',pergunta:{tema:'financas',resposta:'x'}})});
+ok('sem resumo: prompt avisa',ultimo.messages[0].content.includes('não recebeu os números'));
+await w.fetch(req({...b,contexto:'`}{<script>'+'a'.repeat(3000)}),{AI:AI({acao:'pergunta',pergunta:{tema:'app',resposta:''}})});
+const s2=ultimo.messages[0].content;ok('resumo limpo e cortado',!s2.includes('<script>')&&!s2.includes('`}{')&&s2.split('a'.repeat(1700)).length===2&&!s2.includes('a'.repeat(1801)));
+r=await w.fetch(req({...b,contexto:'a'.repeat(1800),categorias:Array(30).fill('x'.repeat(40))}),{AI:AI({acao:'pergunta',pergunta:{tema:'app',resposta:''}})});
+ok('pedido grande com resumo passa',r.status===200);
+r=await w.fetch(req({...b,contexto:'a'.repeat(9000)}),{AI:AI({})});ok('acima de 8000 barra',r.status===413);
+r=await w.fetch(req(b),{AI:AI({acao:'pergunta'})});ok('pergunta sem bloco = erro tratado',r.status===502);
+r=await w.fetch(req(b),{AI:AI({acao:'pergunta',pergunta:{tema:'app',resposta:''}})});j=await r.json();ok('tema app passa',j.acao==='pergunta'&&j.pergunta.tema==='app');
+r=await w.fetch(req({...b,contexto:{x:1}}),{AI:AI({acao:'pergunta',pergunta:{tema:'outro',resposta:'Só ajudo com dinheiro.'}})});ok('contexto não texto não quebra',r.status===200);
+let t0=Date.now();for(let i=0;i<200;i++)await w.fetch(req({...b,contexto:ctx}),{AI:AI({acao:'pergunta',pergunta:{tema:'financas',resposta:'ok'}})});ok('200 pedidos rápidos ('+((Date.now()-t0)/200).toFixed(2)+' ms cada)',(Date.now()-t0)/200<5);
+console.log(out.join('\n'));
+{const out2=[];const ok2=(n,c)=>out2.push((c?'OK  ':'FALHA ')+n);
+await w.fetch(req({...b,frase:'paguei a internet',nomes:['Internet','Salário da firma',{x:1},'<b>`x`</b>']}),{AI:AI({acao:'marcar',marcar:{nome:'Internet',valor:0}})});
+const s3=ultimo.messages[0].content;ok2('nomes entram no prompt',s3.includes('Nomes cadastrados')&&s3.includes('Salário da firma'));ok2('nomes limpos',!s3.includes('[object Object]')&&!s3.includes('<b>')&&!s3.includes('`x`'));
+await w.fetch(req({...b,frase:'gastei 10'}),{AI:AI({acao:'lancar',itens:[{valor:10}]})});ok2('sem nomes, sem a linha',!ultimo.messages[0].content.includes('Nomes cadastrados'));
+console.log(out2.join('\n'));}
+{const out3=[];const ok3=(n,c)=>out3.push((c?'OK  ':'FALHA ')+n);
+const CF={acao:'configurar',configurar:{objetivos:[{nome:'Moto',valor:12000,meses:18}],rendas:[{nome:'Estágio',valor:1800,dias:[5],horas_dia:6,dias_semana:5,trabalho:true}],fixas:[],cartao:{usa:true,vence:16,fecha:8,fatura:0}}};
+let r=await w.fetch(req({...b,frase:'quero uma moto de 12 mil e ganho 1800 no estágio',aba:'configurar'}),{AI:AI(CF)});let j=await r.json();
+ok3('configurar volta inteiro',r.status===200&&j.acao==='configurar'&&j.configurar.rendas[0].horas_dia===6);
+ok3('prompt sabe que é a configuração inicial',ultimo.messages[0].content.includes('tela "Configuração inicial"'));
+ok3('esquema tem configurar',JSON.stringify(ultimo.response_format).includes('"configurar"')&&JSON.stringify(ultimo.response_format).includes('horas_dia'));
+r=await w.fetch(req({...b,frase:'x',aba:'hackear'}),{AI:AI({acao:'pergunta',pergunta:{tema:'app',resposta:''}})});ok3('aba desconhecida vira Início',ultimo.messages[0].content.includes('tela "Início"'));
+console.log(out3.join('\n'));}
+{const out4=[];const ok4=(n,c)=>out4.push((c?'OK  ':'FALHA ')+n);const fetch0=globalThis.fetch;let chamado=null;
+globalThis.fetch=async(url,init)=>{if(String(url).includes('api.anthropic.com')){chamado=JSON.parse(init.body);if(globalThis.__falhaClaude)return new Response('{}',{status:500});return new Response(JSON.stringify({content:[{type:'tool_use',name:'responder',input:{acao:'configurar',configurar:{objetivos:[{nome:'Quitar o cartão',valor:0,meses:12},{nome:'Juntar dinheiro',valor:100000,meses:12}],rendas:[],fixas:[]}}}]}),{status:200});}return fetch0(url,init);};
+let usouAI=false;const AIx={run:async()=>{usouAI=true;return {response:{acao:'configurar',configurar:{objetivos:[],rendas:[],fixas:[]}}};}};
+let r=await w.fetch(req({...b,frase:'quero pagar a fatura do meu cartão em um ano e juntar 100 mil reais',aba:'configurar',passo:'obj'}),{AI:AIx,ANTHROPIC_API_KEY:'sk-teste'});let j=await r.json();
+ok4('com a chave usa o Claude',j.modelo==='claude'&&!usouAI&&j.configurar.objetivos.length===2);
+ok4('pedido ao Claude com ferramenta obrigatória e modelo Haiku',chamado&&chamado.model==='claude-haiku-5-5'&&chamado.tool_choice.name==='responder'&&chamado.tools[0].input_schema.properties.acao.enum.includes('configurar'));
+ok4('prompt e frase vão ao Claude',chamado.system.includes('Configuração inicial')&&chamado.messages[0].content.includes('100 mil'));
+globalThis.__falhaClaude=true;usouAI=false;r=await w.fetch(req({...b,frase:'gastei 10',aba:'inicio'}),{AI:AIx,ANTHROPIC_API_KEY:'sk-teste'});j=await r.json();
+ok4('Claude fora do ar: cai no modelo da Cloudflare',usouAI&&j.modelo==='cloudflare');globalThis.__falhaClaude=false;
+usouAI=false;chamado=null;r=await w.fetch(req({...b,frase:'gastei 10'}),{AI:AIx});j=await r.json();ok4('sem chave: só Cloudflare',usouAI&&chamado===null&&j.modelo==='cloudflare');
+globalThis.fetch=fetch0;console.log(out4.join('\n'));}

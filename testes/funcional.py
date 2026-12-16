@@ -1,0 +1,186 @@
+import os
+RUMO_DIR=os.environ.get('RUMO_DIR','/home/claude/rumo');PRINTS=RUMO_DIR+'/testes/prints';os.makedirs(PRINTS,exist_ok=True)
+import sys,json
+from playwright.sync_api import sync_playwright
+URL='file://'+RUMO_DIR+'/index.html'
+erros=[];ok=[];falhas=[]
+def check(nome,cond):
+    (ok if cond else falhas).append(nome)
+def nova(b,rm=False):
+    ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,reduced_motion='reduce' if rm else 'no-preference',has_touch=False)
+    pg=ctx.new_page();pg.route("**fonts.g**",lambda r:r.abort())
+    pg.on('console',lambda m: erros.append(('console',m.text)) if m.type=='error' and 'fonts' not in m.text and 'ERR_FAILED' not in m.text else None)
+    pg.on('pageerror',lambda e: erros.append(('pageerror',str(e))))
+    pg.add_init_script("document.addEventListener('securitypolicyviolation',e=>console.error('CSP '+e.violatedDirective+' '+e.blockedURI))")
+    return ctx,pg
+shot=lambda pg,n: pg.screenshot(path=PRINTS+f'/n_{n}.png')
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    ctx,pg=nova(b);pg.goto(URL);pg.wait_for_timeout(1800);shot(pg,'00_boas')
+    # ---- onboarding ----
+    pg.click('[data-a="comecar"]');pg.wait_for_timeout(700);shot(pg,'01_passo1')
+    check('passo 1 aparece','passo 1' in pg.inner_text('#v').lower())
+    check('passo 1 é o objetivo','objetivo' in pg.inner_text('#v').lower())
+    pg.fill('#obn','Viagem');pg.dispatch_event('#obn','input');pg.click('[data-a="onbseg"]');pg.wait_for_timeout(300)
+    check('objetivo incompleto pede valor','quanto precisa' in pg.inner_text('#onberr').lower())
+    pg.click('[data-a="onbtpl"]>>nth=0');pg.wait_for_timeout(300);pg.select_option('#obm','24');pg.wait_for_timeout(300);shot(pg,'03b_objetivo')
+    check('modelo preenche',pg.input_value('#obn')!='' and pg.input_value('#obv')!='' and 'por mês' in pg.inner_text('#obprev'))
+    pg.click('[data-a="onbseg"]');pg.wait_for_timeout(600)
+    pg.click('[data-a="onbseg"]');pg.wait_for_timeout(300)
+    check('exige renda',('pelo menos uma renda' in pg.inner_text('#onberr')))
+    pg.click('[data-a="editar"][data-k="rendas"][data-i="-1"]');pg.wait_for_timeout(500);shot(pg,'02_folha')
+    check('folha com alça','.grab' and pg.locator('#panel .grab').count()==1)
+    pg.fill('#fNome','Salário');pg.fill('#fValor','280000');pg.dispatch_event('#fValor','input')
+    pg.click('[data-a^="dia"][data-d="5"]');pg.fill('#fHd','8');pg.click('[data-a="salvaritem"]');pg.wait_for_timeout(500)
+    check('renda adicionada','Salário' in pg.inner_text('#v'))
+    pg.click('[data-a="onbseg"]');pg.wait_for_timeout(500)
+    check('passo 3 tem pular',pg.locator('[data-pular]').count()==1)
+    pg.click('[data-pular]');pg.wait_for_timeout(500);shot(pg,'03_cartao')
+    pg.select_option('#odv','16');pg.select_option('#odf','8');pg.fill('#onfat','210000');pg.dispatch_event('#onfat','input')
+    pg.click('[data-a="onbseg"]');pg.wait_for_timeout(1600);shot(pg,'04_pronto')
+    if pg.locator('[data-a="saldook"]').count():pg.fill('#sdp','65000');pg.dispatch_event('#sdp','input');pg.click('[data-a="saldook"]');pg.wait_for_timeout(500)
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1'))")
+    check('configuração concluída',st['setup'] and st['saldo']==650 and st['diaFatura']==16 and st['diaFechamento']==8)
+    check('objetivo criado na configuração',len(st['objs'])==1)
+    check('próxima fatura salva',st['faturas'].get('2026-12')==2100 if pg.evaluate("new Date().getDate()")<=16 else st['faturas'].get('2027-01')==2100)
+    check('card Seu rumo',pg.locator('.rumo').count()==1 and 'Seu rumo'.lower() in pg.inner_text('.rumo').lower())
+    pg.screenshot(path=PRINTS+'/n_05_inicio_novo.png',full_page=True)
+    check('nav visível',pg.is_visible('#nav'))
+    # sem cartão esconde Faturas
+    pg.click('[data-t="ajustes"]');pg.wait_for_timeout(600);pg.click('[data-a="onbcartao"][data-v="nao"]');pg.wait_for_timeout(300)
+    check('sem cartão esconde Faturas',pg.is_hidden('.tab[data-t="faturas"]'))
+    pg.click('[data-a="onbcartao"][data-v="sim"]');pg.wait_for_timeout(300);check('com cartão mostra Faturas',pg.is_visible('.tab[data-t="faturas"]'))
+    # voltar do celular dentro dos passos
+    ctx.close()
+    ctx,pg=nova(b);pg.goto(URL);pg.wait_for_timeout(500);pg.click('[data-a="comecar"]');pg.wait_for_timeout(400);pg.click('[data-a="onbseg"]');pg.wait_for_timeout(400)
+    pg.go_back();pg.wait_for_timeout(500);check('voltar volta um passo','passo 1' in pg.inner_text('#v').lower())
+    ctx.close()
+    # ---- exemplo ----
+    ctx,pg=nova(b);pg.goto(URL);pg.wait_for_timeout(400);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(2300);shot(pg,'10_inicio')
+    pg.screenshot(path=PRINTS+'/n_10_inicio_full.png',full_page=True)
+    check('faixa de exemplo',pg.locator('.exb').count()==1)
+    check('rota desenhada',pg.locator('.rota .dot').count()==6)
+    check('este mês enxuto',pg.locator('[data-a="marcar"]').count()<=3)
+    pg.click('[data-a="mestodos"]');pg.wait_for_timeout(200);check('ver todas do mês',pg.locator('[data-a="marcar"]').count()==5)
+    pg.click('[data-a="ajuda"]');pg.wait_for_timeout(300);check('ajuda categorias',pg.evaluate("document.getElementById('sheet').classList.contains('on')"));pg.click('#panel [data-a="fechar"]');pg.wait_for_timeout(300)
+    pg.mouse.wheel(0,600);pg.wait_for_timeout(500);check('+ some ao rolar',pg.evaluate("document.getElementById('fab').classList.contains('esc')"))
+    pg.mouse.wheel(0,-300);pg.wait_for_timeout(500);check('+ volta ao subir',not pg.evaluate("document.getElementById('fab').classList.contains('esc')"))
+    pg.evaluate("scrollTo(0,0)");pg.wait_for_timeout(300)
+    pg.click('.rm[data-i="2"]');check('detalhe do mês',pg.locator('.rm.on').get_attribute('data-i')=='2' and 'Fecha em' in pg.inner_text('#rotad'))
+    check('contagem chega ao valor',pg.inner_text('.hero .big').startswith('R$'))
+    pg.click('[data-t="faturas"]');pg.wait_for_timeout(1500);shot(pg,'11_faturas')
+    n0=pg.locator('[data-a="fatclr"]').count();check('botão limpar fatura',n0>=5)
+    m=pg.locator('[data-a="fatclr"]').nth(3).get_attribute('data-m');pg.locator('[data-a="fatclr"]').nth(3).click();pg.wait_for_timeout(400)
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1'))");check('fatura apagada',m not in st['faturas'])
+    pg.click('[data-t="comprar"]');pg.wait_for_timeout(900)
+    pg.fill('#cn','TV');pg.fill('#cv','300000');pg.dispatch_event('#cv','input');pg.wait_for_timeout(500);shot(pg,'12_posso')
+    check('veredito',pg.locator('.verdict').count()==1)
+    pg.fill('#cpr','10');pg.dispatch_event('#cpr','input');pg.wait_for_timeout(300)
+    check('slider muda parcelas',pg.input_value('#cp')=='10' and '10x' in pg.inner_text('#res'))
+    pg.screenshot(path=PRINTS+'/n_12b_posso.png',full_page=True)
+    pg.click('[data-t="metas"]');pg.wait_for_timeout(1500);shot(pg,'13_metas')
+    check('anel',pg.locator('.ring').count()>=1)
+    pg.click('[data-a="guardar"]');pg.wait_for_timeout(400);pg.fill('#gv','300000');pg.dispatch_event('#gv','input');pg.click('[data-a="guardarok"]');pg.wait_for_timeout(150);check('avisa que passou do que falta','Guardar mesmo assim' in pg.inner_text('[data-a="guardarok"]'));pg.click('[data-a="guardarok"]');pg.wait_for_timeout(150)
+    check('confete ao concluir',pg.locator('.festa').count()==1);pg.wait_for_timeout(200);shot(pg,'14_festa')
+    pg.wait_for_timeout(1600);check('confete some',pg.locator('.festa').count()==0)
+    pg.click('[data-t="ajustes"]');pg.wait_for_timeout(1200)
+    chips=pg.locator('[data-a="saz"]').all_inner_texts();chips=[c.split(' ·')[0].strip() for c in chips]
+    hoje=pg.evaluate("new Date().getMonth()+1")
+    print('mes',hoje,'sugestoes',chips)
+    if hoje==12:
+        check('sazonais: entram as próximas',all(x in chips for x in ['IPVA','IPTU','Presentes de Natal','Matrícula escolar']))
+        check('sazonais: saem as distantes',not any(x in chips for x in ['Black Friday','Dia dos Pais','Dia das Mães','Imposto de Renda','Férias','Dia das Crianças']))
+        check('sazonais: sem mês fixo ficam',all(x in chips for x in ['Seguro do carro','Aniversários da família']))
+    pg.click('[data-a="saztodas"]');pg.wait_for_timeout(300);check('ver todas',pg.locator('[data-a="saz"]').count()==15)
+    pg.locator('[data-a="saz"]').first.scroll_into_view_if_needed();pg.screenshot(path=PRINTS+'/n_15_ajustes.png')
+    # folha: arrastar para fechar
+    pg.evaluate("scrollTo(0,0)");pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(500);shot(pg,'16_lancar')
+    g=pg.locator('#panel .grab').bounding_box()
+    pg.mouse.move(g['x']+g['width']/2,g['y']+10);pg.mouse.down();pg.mouse.move(g['x']+g['width']/2,g['y']+80,steps=5);pg.mouse.move(g['x']+g['width']/2,g['y']+200,steps=5);pg.mouse.up();pg.wait_for_timeout(500)
+    check('arrastar fecha',not pg.evaluate("document.getElementById('sheet').classList.contains('on')") and pg.is_hidden('#sheet'))
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(400);pg.mouse.move(g['x']+g['width']/2,g['y']+10);pg.mouse.down();pg.mouse.move(g['x']+g['width']/2,g['y']+40,steps=4);pg.mouse.up();pg.wait_for_timeout(400)
+    check('arrastar pouco não fecha',pg.evaluate("document.getElementById('sheet').classList.contains('on')"))
+    pg.click('#sheet',position={'x':20,'y':40});pg.wait_for_timeout(400);check('fecha tocando fora',pg.is_hidden('#sheet'))
+    # lançar e marcar
+    pg.click('[data-t="inicio"]');pg.wait_for_timeout(1200)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300);pg.click('#lmao');pg.fill('#lv','4500');pg.dispatch_event('#lv','input');pg.click('[data-a="cat"][data-v="comida"]');pg.click('[data-a="salvar"]');pg.wait_for_timeout(600);print('APOS SALVAR:',pg.inner_text('#panel')[:200].replace(chr(10),' | ') if pg.evaluate("document.getElementById('sheet').classList.contains('on')") else 'fechado');pg.screenshot(path=PRINTS+'/n_17_salvo.png')
+    if pg.evaluate("document.getElementById('sheet').classList.contains('on')"): pg.click('#sheet',position={'x':20,'y':40});pg.wait_for_timeout(400)
+    check('lançamento com ícone',pg.locator('.row .cico').count()>=1)
+    k=pg.locator('[data-a="marcar"]').first.get_attribute('data-k');pg.locator('[data-a="marcar"]').first.click();pg.wait_for_timeout(100)
+    check('marcar anima',pg.locator('.chk.just').count()==1)
+    for f in ['00','14']: pass
+    # sair do exemplo
+    if pg.evaluate("document.getElementById('sheet').classList.contains('on')"): pg.click('#sheet',position={'x':20,'y':40});pg.wait_for_timeout(400)
+    pg.click('.exb');pg.wait_for_timeout(300);pg.click('[data-a="sairexok"]');pg.wait_for_timeout(700)
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1'))")
+    check('sair do exemplo zera e abre passos',(not st.get('exemplo')) and not st['setup'] and 'passo 1' in pg.inner_text('#v').lower() and st['faturas']=={})
+    # selo IA (onbAplicar)
+    r=pg.evaluate("typeof onbAplicar==='function'?onbAplicar({saldo:900,rendas:[{nome:'Salário',valor:3000,dia:5}],fixas:[{nome:'Aluguel',valor:800,dia:10},{nome:'',valor:5}],diaFatura:16}):-1")
+    check('onbAplicar preenche',r==4)
+    pg.evaluate("onb=1;render()") if r!=-1 else None
+    ctx.close()
+    # ---- reduzir movimento ----
+    ctx,pg=nova(b,rm=True);pg.goto(URL);pg.wait_for_timeout(300);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(300)
+    a1=pg.inner_text('.hero .big');pg.wait_for_timeout(900);check('sem animação: valor final direto',a1==pg.inner_text('.hero .big') and pg.evaluate("!document.getElementById('v').classList.contains('enter')"))
+    for t in ['faturas','comprar','metas','ajustes','inicio']:pg.click(f'[data-t="{t}"]');pg.wait_for_timeout(150)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(100);pg.keyboard.press('Escape');pg.wait_for_timeout(100)
+    check('sem animação: folha some na hora',pg.is_hidden('#sheet'))
+    ctx.close()
+    # ---- toques rápidos nas abas ----
+    ctx,pg=nova(b);pg.goto(URL);pg.wait_for_timeout(300);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(300)
+    for t in ['faturas','comprar','metas','ajustes','inicio','metas','faturas']:pg.click(f'[data-t="{t}"]');pg.wait_for_timeout(40)
+    pg.wait_for_timeout(800);check('toques rápidos terminam na aba certa','Faturas' in pg.inner_text('#v h1') and pg.locator('.tab.on').get_attribute('data-t')=='faturas')
+    # desempenho: duração de tarefas longas ao abrir o Início
+    pg.click('[data-t="inicio"]');pg.wait_for_timeout(1500)
+    t=pg.evaluate("(()=>{const t0=performance.now();render();return performance.now()-t0;})()");print('render ms',round(t,1));check('render rápido',t<60)
+    ctx.close()
+    # ---- entradas com origem e empréstimo ----
+    ctx,pg=nova(b);pg.route('**workers.dev**',lambda r:r.abort());pg.goto(URL);pg.wait_for_timeout(300);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300);pg.fill('#lt','ganhei 2 mil de presente da minha tia');pg.dispatch_event('#lt','input');pg.wait_for_timeout(200)
+    check('presente vira entrada',pg.input_value('#ltp')=='entrada' and pg.input_value('#lv')=='2.000,00' and pg.input_value('#lor')=='presente')
+    check('origem marcada',pg.locator('[data-a="orig"].on').get_attribute('data-v')=='presente');pg.screenshot(path=PRINTS+'/n_20_presente.png')
+    pg.click('[data-a="salvar"]');pg.wait_for_timeout(500);txt=pg.inner_text('#panel');pg.screenshot(path=PRINTS+'/n_21_presente_ok.png')
+    print('CONSELHO:',txt.replace(chr(10),' | ')[:300])
+    pg.click('#panel [data-a="fechar"]');pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300);pg.fill('#lt','peguei 1000 emprestado com meu patrão em 4 vezes');pg.dispatch_event('#lt','input');pg.wait_for_timeout(2600)
+    check('empréstimo detectado',pg.input_value('#lor')=='emprestimo' and pg.input_value('#empn')=='4' and pg.is_visible('#empx'))
+    check('resumo da devolução','4x de R$' in pg.inner_text('#empv'));pg.screenshot(path=PRINTS+'/n_22_emprestimo.png',full_page=False)
+    pg.click('[data-a="salvar"]');pg.wait_for_timeout(500);txt=pg.inner_text('#panel');print('EMP:',txt.replace(chr(10),' | ')[:300])
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1'))");f=[x for x in st['fixas'] if x.get('emp')]
+    check('devolução criada',len(f)==1 and f[0]['valor']==250 and f[0]['desde']=='2027-01' and f[0]['ate']=='2027-04')
+    check('conselho de empréstimo','não conta como renda' in txt)
+    lid=f[0]['emp']['lanc'] if f else ''
+    pg.click('#panel [data-a="fechar"]');pg.wait_for_timeout(400);pg.click('[data-a="ulttodos"]');pg.wait_for_timeout(300);pg.click(f'[data-a="apagar"][data-id="{lid}"]');pg.wait_for_timeout(400)
+    if pg.evaluate("document.getElementById('sheet').classList.contains('on')"):
+        print('APAGAR SHEET:',pg.inner_text('#panel')[:120].replace(chr(10),' | '));btn=pg.locator('#panel [data-a]').filter(has_text='Apagar')
+        if btn.count(): btn.first.click();pg.wait_for_timeout(400)
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1'))");check('apagar remove devolução',not [x for x in st['fixas'] if x.get('emp')])
+    ctx.close()
+    # ---- código de acesso da IA ----
+    ctx,pg=nova(b);corpos=[]
+    def wk(route):
+        if route.request.method=='OPTIONS':
+            route.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS'});return
+        corpos.append(json.loads(route.request.post_data or '{}'));route.fulfill(status=401,headers={'Access-Control-Allow-Origin':'*','Content-Type':'application/json'},body='{"ok":false,"erro":"codigo_invalido"}')
+    pg.route('**workers.dev**',wk)
+    pg.goto(URL+'?c=ana123');pg.wait_for_timeout(400)
+    st=pg.evaluate("JSON.parse(localStorage.getItem('rumo.v1')||'{}')");check('link de convite guarda código',st.get('iaCodigo')=='ana123' and '?c=' not in pg.url)
+    pg.click('[data-a="exemplo"]');pg.wait_for_timeout(400);pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300);pg.fill('#lt','gastei 30 no uber');pg.dispatch_event('#lt','input');pg.wait_for_timeout(2600)
+    check('código vai no pedido',bool(corpos) and corpos[-1].get('codigo')=='ana123')
+    txt=pg.inner_text('#panel');check('erro de código claro','código de acesso' in txt.lower())
+    print('MSG IA:',[l for l in txt.split(chr(10)) if 'código' in l.lower()][:1])
+    ctx.close()
+    # ---- IA devolve empréstimo ----
+    ctx,pg=nova(b)
+    resp=json.dumps({"ok":True,"modelo":"x","ms":900,"acao":"lancar","itens":[{"tipo":"entrada","valor":1000,"categoria":"","pagamento":"conta","parcelas":1,"data":"2026-12-14","descricao":"Empréstimo do patrão","origem":"emprestimo","devolucao_parcelas":0,"devolucao_valor":250,"devolucao_modo":"parte"}]})
+    def wk2(route):
+        h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Content-Type':'application/json'}
+        if route.request.method=='OPTIONS': route.fulfill(status=204,headers=h);return
+        route.fulfill(status=200,headers=h,body=resp)
+    pg.route('**workers.dev**',wk2);pg.goto(URL);pg.wait_for_timeout(300);pg.click('[data-a="exemplo"]');pg.wait_for_timeout(400)
+    pg.evaluate("document.getElementById('fab').click()");pg.wait_for_timeout(300);pg.fill('#lt','peguei mil emprestado com meu patrão, ele vai descontar 250 por mês');pg.dispatch_event('#lt','input');pg.wait_for_timeout(2600)
+    check('IA: empréstimo preenchido',pg.input_value('#lor')=='emprestimo' and pg.input_value('#empn')=='4' and pg.input_value('#empm')=='parte' and pg.input_value('#lv')=='1.000,00')
+    print('IA EMP:',pg.inner_text('#empv'))
+    ctx.close();b.close()
+print('OK',len(ok),'FALHAS',falhas);print('ERROS',erros)

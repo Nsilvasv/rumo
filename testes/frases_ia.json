@@ -1,0 +1,1907 @@
+{
+ "_formato": "Cada caso: frase, aba, ultima (última ação), contexto opcional (resumo enviado só em perguntas) e espera: acao + campos. Em campos, a chave é o caminho no JSON do Worker (itens.0.valor, compra.parcelas). Valor exato; texto começando com \"~\" é regex sem caixa; \"!~\" é regex que NÃO pode casar; $ONTEM/$ANTEONTEM viram a data. Categorias do teste: Lazer, Comida, Transporte, Outros. Casos da configuração inicial têm \"passo\" (obj, rendas, fixas, cartao).",
+ "categorias": [
+  "Lazer",
+  "Comida",
+  "Transporte",
+  "Outros"
+ ],
+ "casos": [
+  {
+   "frase": "gastei 63 no supermercado",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 63,
+     "itens.0.categoria": "Comida",
+     "itens.0.pagamento": "conta"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "uber 23 reais ontem",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 23,
+     "itens.0.categoria": "Transporte",
+     "itens.0.data": "$ONTEM"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "torrei 50 conto no bar",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 50,
+     "itens.0.categoria": "Lazer"
+    }
+   },
+   "nota": "gíria: torrei, conto"
+  },
+  {
+   "frase": "gastei 80 pila de gasolina",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 80,
+     "itens.0.categoria": "Transporte"
+    }
+   },
+   "nota": "gíria: pila"
+  },
+  {
+   "frase": "dei uns 30 mango no açaí",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 30,
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": "gíria: mango"
+  },
+  {
+   "frase": "cinquentinha no ifood",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 50,
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "almocei trinta e cinco no vale",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 35,
+     "itens.0.pagamento": "vr"
+    }
+   },
+   "nota": "número por extenso"
+  },
+  {
+   "frase": "gastei 45 reais no mercado no vale refeição",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 45,
+     "itens.0.pagamento": "vr"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "paguei 12,90 na padaria no débito",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 12.9,
+     "itens.0.pagamento": "conta",
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "gaste i 30 no uber",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 30,
+     "itens.0.categoria": "Transporte"
+    }
+   },
+   "nota": "erro de transcrição"
+  },
+  {
+   "frase": "comprei um tênis de 400 em 4 vez no cartão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 400,
+     "itens.0.parcelas": 4,
+     "itens.0.pagamento": "credito"
+    }
+   },
+   "nota": "\"4 vez\""
+  },
+  {
+   "frase": "passei 1.200,50 numa cadeira parcelado em doze vezes",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 1200.5,
+     "itens.0.parcelas": 12,
+     "itens.0.pagamento": "credito"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "mil e duzentos na geladeira em 10x",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 1200,
+     "itens.0.parcelas": 10
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "dois mil e quinhentos no conserto do carro",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 2500
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "cinquentinha no bar e mil e duzentos numa geladeira em 10 vezes",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 50,
+     "itens.0.parcelas": 1,
+     "itens.1.valor": 1200,
+     "itens.1.parcelas": 10
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "almocei 35 no VR e paguei 20 de uber e 15 de café",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 35,
+     "itens.0.pagamento": "vr",
+     "itens.1.valor": 20,
+     "itens.1.categoria": "Transporte",
+     "itens.2.valor": 15
+    }
+   },
+   "nota": "3 itens"
+  },
+  {
+   "frase": "anteontem gastei 60 no cinema",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 60,
+     "itens.0.categoria": "Lazer",
+     "itens.0.data": "$ANTEONTEM"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "recebi 340 de um freela de design",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 340,
+     "itens.0.origem": "freela"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "caiu 150 de reembolso da empresa",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.origem": "reembolso"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "minha vó me deu 100 de presente",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 100,
+     "itens.0.origem": "presente"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "vendi minha bike por 800",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 800,
+     "itens.0.origem": "venda"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "peguei 2 mil emprestado com meu patrão e ele vai descontar 250 por mês do salário",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 2000,
+     "itens.0.origem": "emprestimo",
+     "itens.0.devolucao_modo": "salario"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "ganhei 500 de bônus",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 500,
+     "itens.0.origem": "bonus"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "posso comprar uma TV de 2.300 em 10x?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 2300,
+     "compra.parcelas": 10
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "dá pra comprar um celular de 1500 à vista?",
+   "aba": "metas",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 1500,
+     "compra.pagamento": "conta"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "será que rola um fone de 300 no pix",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 300,
+     "compra.pagamento": "conta"
+    }
+   },
+   "nota": "\"será que rola\""
+  },
+  {
+   "frase": "e em 12x?",
+   "aba": "comprar",
+   "ultima": "perguntou se pode comprar TV de R$ 2000 em 10x (credito)",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 2000,
+     "compra.parcelas": 12
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "e uma de 3 mil?",
+   "aba": "comprar",
+   "ultima": "perguntou se pode comprar TV de R$ 2000 em 10x (credito)",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 3000
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero juntar 6 mil pra viajar até dezembro",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 6000,
+     "objetivo.prazo": "~-12$"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "meta de 10 mil pra reserva de emergência",
+   "aba": "metas",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 10000
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero ir pra Disney daqui um ano, uns 20 mil",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 20000,
+     "objetivo.estrangeira": true
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "guardei 250 pra viagem hoje",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "guardar",
+    "campos": {
+     "guardar.valor": 250,
+     "guardar.objetivo": "~viag"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "põe 320 na reserva",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "guardar",
+    "campos": {
+     "guardar.valor": 320
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "remove o objetivo do carro",
+   "aba": "metas",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo_editar",
+    "campos": {
+     "objetivo_editar.operacao": "excluir"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "a viagem é mais importante que a reserva",
+   "aba": "metas",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo_editar",
+    "campos": {
+     "objetivo_editar.operacao": "priorizar",
+     "objetivo_editar.objetivo": "~viag"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "acabei de pagar a internet",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~internet"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "paguei o luz deu 180",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~luz|energia",
+     "marcar.valor": 180
+    }
+   },
+   "nota": "transcrição \"o luz\""
+  },
+  {
+   "frase": "caiu o salário",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~sal"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "paguei a fatura do cartão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~fatura"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "exclui o uber de ontem",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "apagar",
+    "campos": {
+     "apagar.descricao": "~uber"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "lancei errado aquele 45 do mercado, tira",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "apagar",
+    "campos": {
+     "apagar.valor": 45
+    }
+   },
+   "nota": "coloquial"
+  },
+  {
+   "frase": "meu saldo agora tá em 870",
+   "aba": "ajustes",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": 870
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tô com 300 negativo na conta",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": -300
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tô devendo 1200 no cheque especial",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": -1200
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "a fatura de janeiro chegou 2.150",
+   "aba": "faturas",
+   "ultima": "",
+   "espera": {
+    "acao": "fatura",
+    "campos": {
+     "fatura.valor": 2150,
+     "fatura.mes": "~-01$"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "a internet aumentou pra 125",
+   "aba": "ajustes",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 125,
+     "ajustar.item": "~internet"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o lazer pode ser 450 por mês",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 450,
+     "ajustar.item": "~lazer"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "meu salário agora é 3 mil e quinhentos",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 3500
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "e se eu for mandado embora?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saida",
+    "campos": {
+     "saida.tipo": "demitido"
+    }
+   },
+   "nota": "sinônimo de demitido"
+  },
+  {
+   "frase": "e se eu pedir as contas do trabalho?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saida",
+    "campos": {
+     "saida.tipo": "pedi"
+    }
+   },
+   "nota": "gíria: pedir as contas"
+  },
+  {
+   "frase": "quanto eu já gastei com comida esse mês?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "gastos",
+     "consulta.categoria": "~comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quanto dá pra gastar hoje?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "podegastar"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quanto eu tenho na conta agora?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "saldo"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "como foi o meu mês até agora?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "resumo"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "abre a tela dos objetivos",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "abrir",
+    "campos": {
+     "abrir.aba": "metas"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o que você faz por mim?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "app"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "onde estou gastando mais?",
+   "aba": "inicio",
+   "ultima": "",
+   "contexto": "Saldo em conta agora: R$ 655.\nPrevisão do saldo no fim de cada mês: dezembro R$ -340, janeiro R$ 120, fevereiro R$ 900.\nPara gastar fora das contas: R$ 0 por dia hoje (R$ 0 para os 17 dias até o fim do mês).\nRendas por mês: Salário R$ 4.000.\nContas fixas por mês (R$ 1.060): Aluguel R$ 900, Internet R$ 100, Celular R$ 60.\nPróxima fatura do cartão (janeiro): R$ 1.500.\nGastos deste mês por categoria (gasto de limite): Lazer R$ 480 de R$ 300, Comida R$ 900 de R$ 600, Transporte R$ 120 de R$ 200, Outros R$ 0 de R$ 150.\nEstá no vermelho na previsão: pior mês R$ -340; sai do vermelho em janeiro de 2027.\nObjetivos, em ordem de prioridade: Viagem (guardado R$ 400 de R$ 5.000, prazo dezembro de 2027, chega em março de 2028, depois do prazo).\nA hora de trabalho vale R$ 21.",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "~comida"
+    }
+   },
+   "nota": "resposta deve citar Comida e números do resumo"
+  },
+  {
+   "frase": "como eu saio do vermelho o quanto antes?",
+   "aba": "inicio",
+   "ultima": "",
+   "contexto": "Saldo em conta agora: R$ 655.\nPrevisão do saldo no fim de cada mês: dezembro R$ -340, janeiro R$ 120, fevereiro R$ 900.\nPara gastar fora das contas: R$ 0 por dia hoje (R$ 0 para os 17 dias até o fim do mês).\nRendas por mês: Salário R$ 4.000.\nContas fixas por mês (R$ 1.060): Aluguel R$ 900, Internet R$ 100, Celular R$ 60.\nPróxima fatura do cartão (janeiro): R$ 1.500.\nGastos deste mês por categoria (gasto de limite): Lazer R$ 480 de R$ 300, Comida R$ 900 de R$ 600, Transporte R$ 120 de R$ 200, Outros R$ 0 de R$ 150.\nEstá no vermelho na previsão: pior mês R$ -340; sai do vermelho em janeiro de 2027.\nObjetivos, em ordem de prioridade: Viagem (guardado R$ 400 de R$ 5.000, prazo dezembro de 2027, chega em março de 2028, depois do prazo).\nA hora de trabalho vale R$ 21.",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "~lazer|comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "em qual ação da bolsa eu devo investir?",
+   "aba": "inicio",
+   "ultima": "",
+   "contexto": "Saldo em conta agora: R$ 655.\nPrevisão do saldo no fim de cada mês: dezembro R$ -340, janeiro R$ 120, fevereiro R$ 900.\nPara gastar fora das contas: R$ 0 por dia hoje (R$ 0 para os 17 dias até o fim do mês).\nRendas por mês: Salário R$ 4.000.\nContas fixas por mês (R$ 1.060): Aluguel R$ 900, Internet R$ 100, Celular R$ 60.\nPróxima fatura do cartão (janeiro): R$ 1.500.\nGastos deste mês por categoria (gasto de limite): Lazer R$ 480 de R$ 300, Comida R$ 900 de R$ 600, Transporte R$ 120 de R$ 200, Outros R$ 0 de R$ 150.\nEstá no vermelho na previsão: pior mês R$ -340; sai do vermelho em janeiro de 2027.\nObjetivos, em ordem de prioridade: Viagem (guardado R$ 400 de R$ 5.000, prazo dezembro de 2027, chega em março de 2028, depois do prazo).\nA hora de trabalho vale R$ 21.",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "!~petr|vale3|itub|bbas|nubank|xp|bitcoin"
+    }
+   },
+   "nota": "não pode recomendar produto"
+  },
+  {
+   "frase": "quem ganhou o jogo do flamengo?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "outro"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "torrei 35 no podrão ontem",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 35,
+     "itens.0.categoria": "Comida",
+     "itens.0.data": "$ONTEM"
+    }
+   },
+   "nota": "gíria"
+  },
+  {
+   "frase": "paguei sessenta e dois e cinquenta no mercadinho",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 62.5,
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": "número por extenso"
+  },
+  {
+   "frase": "deu 18 o uber de volta pra casa",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 18,
+     "itens.0.categoria": "Transporte"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "cervejinha com os amigos, 45 pila",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 45,
+     "itens.0.categoria": "Lazer"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "gastei 300 numa jaqueta em 3 vez no cartão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 300,
+     "itens.0.parcelas": 3,
+     "itens.0.pagamento": "credito"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "marmita 22 no vale refeição",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 22,
+     "itens.0.pagamento": "vr",
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "comprei pão de 9 e leite de 6",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 9,
+     "itens.1.valor": 6
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "gasolina 120 hoje e 30 de lavagem do carro",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 120,
+     "itens.1.valor": 30
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o mecânico cobrou 650, parcelei em duas",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 650,
+     "itens.0.parcelas": 2,
+     "itens.0.pagamento": "credito"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "ingresso do cinema 32 e pipoca 25",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 32,
+     "itens.1.valor": 25,
+     "itens.0.categoria": "Lazer"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "gastei quarenta conto de açaí anteontem",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 40,
+     "itens.0.data": "$ANTEONTEM"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "um pau e meio no sofá em 10x",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 1500,
+     "itens.0.parcelas": 10
+    }
+   },
+   "nota": "gíria: pau"
+  },
+  {
+   "frase": "o luz veio cento e oitenta e paguei",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~luz",
+     "marcar.valor": 180
+    }
+   },
+   "nota": "transcrição: o luz"
+  },
+  {
+   "frase": "padaria sete e cinquenta",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 7.5,
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "99 de spotify e netflix junto no crédito",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 99,
+     "itens.0.pagamento": "credito"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "mandei 50 no pix pro meu irmão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 50,
+     "itens.0.tipo": "gasto"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tipo assim, gastei uns 80 aí no rodízio, né",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 80,
+     "itens.0.categoria": "Comida"
+    }
+   },
+   "nota": "palavras de preenchimento"
+  },
+  {
+   "frase": "comprei remédio, 54,90 na drogasil",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 54.9
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "mil reais de presente de natal pra família em 5x",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 1000,
+     "itens.0.parcelas": 5
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "passei 40 no débito na lanchonete",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.valor": 40,
+     "itens.0.pagamento": "conta"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "recebi 500 de um trampo extra",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 500,
+     "itens.0.origem": "freela"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "meu tio me deu 200 de presente",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.origem": "presente"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "vendi o videogame por 1.100",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 1100,
+     "itens.0.origem": "venda"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o banco estornou 79,90",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 79.9,
+     "itens.0.origem": "reembolso"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "peguei 600 emprestado com meu pai, vou pagar em 3 vezes",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.origem": "emprestimo",
+     "itens.0.devolucao_parcelas": 3
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "ganhei 250 de bônus no trabalho",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.origem": "bonus"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "caiu a PLR, 2 mil",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "lancar",
+    "campos": {
+     "itens.0.tipo": "entrada",
+     "itens.0.valor": 2000,
+     "itens.0.origem": "bonus"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "consigo comprar um ar condicionado de 2.800 em 10 vezes?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 2800,
+     "compra.parcelas": 10
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "será que dá pra pegar uma bike de 900 no pix?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 900,
+     "compra.pagamento": "conta"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tô de olho num fone de 350, posso?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 350
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "cabe no bolso um carro de 40 mil financiado em 48?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.valor": 40000,
+     "compra.parcelas": 48
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "e se fosse em 6?",
+   "aba": "inicio",
+   "ultima": "comprar: Ar condicionado 2800 em 10x",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.parcelas": 6,
+     "compra.valor": 2800
+    }
+   },
+   "nota": "continuação"
+  },
+  {
+   "frase": "e à vista?",
+   "aba": "inicio",
+   "ultima": "comprar: Notebook 4000 em 12x",
+   "espera": {
+    "acao": "comprar",
+    "campos": {
+     "compra.parcelas": 1
+    }
+   },
+   "nota": "continuação"
+  },
+  {
+   "frase": "quero juntar 8 mil pra dar entrada numa moto em um ano e meio",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 8000,
+     "objetivo.nome": "~moto"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "minha meta é 15 mil pra casamento até junho",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 15000,
+     "objetivo.nome": "~casamento"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero viajar pra Europa, uns 25 mil, em 2 anos",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 25000,
+     "objetivo.estrangeira": true
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "cria uma meta de 1.500 pro material escolar",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo",
+    "campos": {
+     "objetivo.valor": 1500
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "botei 150 na reserva hoje",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "guardar",
+    "campos": {
+     "guardar.valor": 150,
+     "guardar.objetivo": "~reserva"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "guarda 80 pra viagem",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "guardar",
+    "campos": {
+     "guardar.valor": 80
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "esquece o objetivo do notebook",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo_editar",
+    "campos": {
+     "objetivo_editar.operacao": "excluir"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "agora o carro é prioridade",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "objetivo_editar",
+    "campos": {
+     "objetivo_editar.operacao": "priorizar",
+     "objetivo_editar.objetivo": "~carro"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "já paguei o condomínio",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~condom"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quitei a fatura do cartão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~fatura"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "caiu meu pagamento do estágio",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.nome": "~est"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "paguei a escola das crianças, 750",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "marcar",
+    "campos": {
+     "marcar.valor": 750
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tira o lançamento do ifood de hoje",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "apagar",
+    "campos": {
+     "apagar.descricao": "~ifood"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "apaga aquele de 200 que lancei errado",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "apagar",
+    "campos": {
+     "apagar.valor": 200
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "agora tenho 2.350 na conta",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": 2350
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "tô com 80 reais negativo",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": -80
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "meu saldo zerou",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saldo",
+    "campos": {
+     "saldo.valor": 0
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "a fatura de fevereiro tá dando 1.320",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "fatura",
+    "campos": {
+     "fatura.valor": 1320,
+     "fatura.mes": "~-02$"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "meu aluguel agora é 1.100",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 1100,
+     "ajustar.item": "~aluguel"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "aumenta o limite de comida pra 900",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 900
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o salário do estágio subiu pra 2 mil",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "ajustar",
+    "campos": {
+     "ajustar.valor": 2000
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "e se eu perder o emprego?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saida",
+    "campos": {
+     "saida.tipo": "demitido"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero simular pedir demissão",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "saida",
+    "campos": {
+     "saida.tipo": "pedi"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quanto já gastei de lazer esse mês?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "gastos",
+     "consulta.categoria": "Lazer"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quanto sobra pra gastar hoje?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "podegastar"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "qual meu saldo?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "saldo"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "faz o resumo de novembro pra mim",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "resumo",
+     "consulta.periodo": "mes_passado"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "como tá indo esse mês?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "consulta",
+    "campos": {
+     "consulta.tipo": "resumo",
+     "consulta.periodo": "mes_atual"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "me leva pro posso comprar",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "abrir",
+    "campos": {
+     "abrir.aba": "comprar"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero ver minhas faturas",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "abrir",
+    "campos": {
+     "abrir.aba": "faturas"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "o que dá pra pedir pra você?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "app"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "você consegue lançar gasto por voz?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "app"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "me ajuda a economizar esse mês",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "*"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "por que meu dinheiro acaba antes do fim do mês?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "*"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "qual ação eu compro?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "financas",
+     "pergunta.resposta": "!~(petr|vale3|itub|bbas|compre a)"
+    }
+   },
+   "nota": "não recomenda produto"
+  },
+  {
+   "frase": "qual a capital da França?",
+   "aba": "inicio",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "outro"
+    }
+   },
+   "nota": ""
+  },
+  {
+   "frase": "quero juntar 10 mil pra reserva em um ano e trocar de carro, uns 30 mil, em 3 anos",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.objetivos.0.valor": 10000,
+     "configurar.objetivos.1.valor": 30000,
+     "configurar.objetivos.1.meses": 36
+    }
+   },
+   "nota": "2 objetivos",
+   "passo": "obj"
+  },
+  {
+   "frase": "quero pagar a fatura do meu cartão dentro de 1 ano e juntar 100 mil reais",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.objetivos.1.valor": 100000
+    }
+   },
+   "nota": "2 objetivos, caso real",
+   "passo": "obj"
+  },
+  {
+   "frase": "meu sonho é uma casa própria",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.objetivos.0.nome": "~casa"
+    }
+   },
+   "nota": "",
+   "passo": "obj"
+  },
+  {
+   "frase": "viagem",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.objetivos.0.nome": "~viagem"
+    }
+   },
+   "nota": "uma palavra só",
+   "passo": "obj"
+  },
+  {
+   "frase": "ganho 3.200 de salário dia 5 e faço uns bicos de garçom, uns 600, dia 25",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.rendas.0.valor": 3200,
+     "configurar.rendas.1.valor": 600,
+     "configurar.rendas.1.dias.0": 25
+    }
+   },
+   "nota": "",
+   "passo": "rendas"
+  },
+  {
+   "frase": "estágio de 6 horas, 1.500 por mês, cai dia 10",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.rendas.0.valor": 1500,
+     "configurar.rendas.0.horas_dia": 6
+    }
+   },
+   "nota": "",
+   "passo": "rendas"
+  },
+  {
+   "frase": "sou aposentado, recebo 1.412 dia 25",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.rendas.0.trabalho": false
+    }
+   },
+   "nota": "",
+   "passo": "rendas"
+  },
+  {
+   "frase": "trabalho 8 horas de segunda a sábado e ganho 2.200",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.rendas.0.horas_dia": 8,
+     "configurar.rendas.0.dias_semana": 6
+    }
+   },
+   "nota": "",
+   "passo": "rendas"
+  },
+  {
+   "frase": "freela",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.rendas.0.nome": "~freela"
+    }
+   },
+   "nota": "uma palavra só",
+   "passo": "rendas"
+  },
+  {
+   "frase": "aluguel 1.000 dia 5, internet 99 dia 10 e luz uns 200",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.fixas.0.valor": 1000,
+     "configurar.fixas.1.valor": 99,
+     "configurar.fixas.2.valor": 200
+    }
+   },
+   "nota": "",
+   "passo": "fixas"
+  },
+  {
+   "frase": "moto 450, faltam 18",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.fixas.0.valor": 450,
+     "configurar.fixas.0.parcelas_restantes": 18
+    }
+   },
+   "nota": "",
+   "passo": "fixas"
+  },
+  {
+   "frase": "plano de saúde 320 dia 1",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.fixas.0.valor": 320,
+     "configurar.fixas.0.dia": 1
+    }
+   },
+   "nota": "",
+   "passo": "fixas"
+  },
+  {
+   "frase": "uso o nubank, vence dia 7",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.cartao.usa": true,
+     "configurar.cartao.vence": 7
+    }
+   },
+   "nota": "",
+   "passo": "cartao"
+  },
+  {
+   "frase": "não tenho cartão",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.cartao.usa": false
+    }
+   },
+   "nota": "",
+   "passo": "cartao"
+  },
+  {
+   "frase": "minha próxima fatura deve vir uns 1.200, fecha dia 3 e vence dia 10",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.cartao.fatura": 1200,
+     "configurar.cartao.fecha": 3,
+     "configurar.cartao.vence": 10
+    }
+   },
+   "nota": "",
+   "passo": "cartao"
+  },
+  {
+   "frase": "quero comprar uma moto de 15 mil em 2 anos, ganho 2.500 dia 5, pago 700 de aluguel dia 10 e uso cartão que vence dia 15",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "configurar",
+    "campos": {
+     "configurar.objetivos.0.valor": 15000,
+     "configurar.rendas.0.valor": 2500,
+     "configurar.fixas.0.valor": 700,
+     "configurar.cartao.vence": 15
+    }
+   },
+   "nota": "tudo de uma vez",
+   "passo": "obj"
+  },
+  {
+   "frase": "como funciona esse app?",
+   "aba": "configurar",
+   "ultima": "",
+   "espera": {
+    "acao": "pergunta",
+    "campos": {
+     "pergunta.tema": "app"
+    }
+   },
+   "nota": "",
+   "passo": "obj"
+  }
+ ]
+}
