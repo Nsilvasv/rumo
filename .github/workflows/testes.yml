@@ -1,0 +1,46 @@
+name: Testes do Rumo
+on:
+  schedule:
+    - cron: '17 10 * * *'   # todo dia às 7h17 (horário de Brasília)
+  workflow_dispatch:         # botão "Run workflow" para rodar na hora
+  push:
+    branches: [main]
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Bateria completa
+        env:
+          RUMO_DIR: ${{ github.workspace }}
+        run: python testes/rodar_tudo.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-app
+          path: |
+            testes/relatorio.md
+            testes/prints/
+  ia:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: IA de verdade
+        env:
+          RUMO_CODIGO: ${{ secrets.RUMO_CODIGO }}
+        run: node testes/ia_real.mjs 40
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-ia
+          path: testes/relatorio_ia.json
