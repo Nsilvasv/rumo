@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JeH5BtfAM5SQUaaT6QGSd5X3jbhwaFSk1++FljQ9tQ8='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TU1znmYammhYBcVMhQBZmoWa3KbAybcIZ0hpH+aaoEk='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -408,6 +408,7 @@ select.abre{border-color:var(--sky);background-color:#0f3560;box-shadow:0 0 0 3p
 .pc b{font-size:15px;line-height:1.2}.pc span{font-size:13px;color:var(--soft);line-height:1.3}
 .panel:has(#iaacao:not(:empty)) .poder,.poder.hide{display:none}
 .esp .chips{margin-top:4px}
+.iatag.iatop{display:table;margin:0 0 4px}.linm{display:block;overflow-wrap:anywhere}
 .sxk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.sxk>div{padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);min-width:0}.sxk span{display:block;font-size:12px;color:var(--soft)}.sxk b{font-size:16px;white-space:nowrap}
 .sxg{width:100%;height:auto;display:block;margin:4px 0}.sxg .z{stroke:rgba(255,255,255,.25);stroke-dasharray:4 4}.sxg path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.sxg .ah{stroke:#7f9bbd}.sxg .ce{stroke:#ffa463}.sxg text{fill:var(--soft);font-size:10px}
 .sxleg{display:flex;gap:16px;font-size:13px;color:var(--soft);margin:0 0 8px}.sxleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.sxleg i.ah{background:#7f9bbd}.sxleg i.ce{background:#ffa463}
@@ -421,7 +422,7 @@ select.abre{border-color:var(--sky);background-color:#0f3560;box-shadow:0 0 0 3p
 .fat.paga .bar i{background:var(--verde)}.okt.pg{background:rgba(95,227,154,.16);color:var(--verde);font-size:13px;margin-left:6px;vertical-align:middle}
 .ringr>*{min-width:0}@media (max-width:260px){.ringr{flex-wrap:wrap}.brand span{font-size:20px}}
 .aprq{margin:12px 0 0;padding:14px;border:1px solid rgba(143,211,255,.3);background:rgba(143,211,255,.06)}
-.esp textarea{display:block;width:100%;min-height:96px;font:inherit;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0c2c4f;color:var(--ink);resize:vertical}.esp textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(143,211,255,.18)}
+.esp textarea{display:block;width:100%;min-height:96px;max-height:320px;overflow-y:auto;font:inherit;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0c2c4f;color:var(--ink);resize:none}.esp textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(143,211,255,.18)}
 .pko:focus{outline:none}.pko:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
 /* v1.49: modo conversa */
 .convbt{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,92,138,.35);background:linear-gradient(120deg,rgba(255,92,138,.16),rgba(143,211,255,.06));color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
@@ -530,6 +531,7 @@ function sanear(d,deBackup){const b=blank(),o={};if(!d||typeof d!=='object'||Arr
   if(o.plus!==undefined){const P=o.plus,q={};if(P&&typeof P==='object'&&!Array.isArray(P)){const vt={};if(P.votos&&typeof P.votos==='object')for(const k of ['banco','faturas','explica','direitos','invest','nuvem','ia'])if(P.votos[k]==='sim'||P.votos[k]==='nao')vt[k]=P.votos[k];q.votos=vt;if(['0','9.90','19.90','29.90'].includes(P.preco))q.preco=P.preco;if(typeof P.texto==='string')q.texto=P.texto.slice(0,500);if(Number.isFinite(P.enviado))q.enviado=P.enviado;}o.plus=q;}
   if(o.iaAprende!==undefined&&typeof o.iaAprende!=='boolean')delete o.iaAprende;if(o.aprId!==undefined&&!(typeof o.aprId==='string'&&/^[a-z0-9]{8,24}$/.test(o.aprId)))delete o.aprId;
   if(o.aprFila!==undefined)o.aprFila=Array.isArray(o.aprFila)?o.aprFila.filter(x=>x&&typeof x==='object'&&typeof x.frase==='string').slice(-20):[];
+  if(o.imports!==undefined)o.imports=Array.isArray(o.imports)?o.imports.filter(x=>x&&typeof x==='object'&&typeof x.id==='string').slice(0,10):[];
   if(o.espera!==undefined){const E=o.espera,q={itens:[],texto:''};if(E&&typeof E==='object'&&!Array.isArray(E)){if(Array.isArray(E.itens))q.itens=E.itens.filter(k=>['vermelho','controle','juntar','dividas','cartao','compras','futuro'].includes(k)).slice(0,7);if(typeof E.texto==='string')q.texto=E.texto.slice(0,500);if(Number.isFinite(E.ts))q.ts=E.ts;if(Number.isFinite(E.enviado))q.enviado=E.enviado;}o.espera=q;}
   if(o.bicoProp!==undefined&&!['contas','objetivo','largar',''].includes(o.bicoProp))delete o.bicoProp;
   if(o.recIgn!==undefined)o.recIgn=Array.isArray(o.recIgn)?o.recIgn.filter(x=>typeof x==='string').slice(-100):[]; // endereço da IA nunca vem de um arquivo de outra pessoa
@@ -712,22 +714,27 @@ const IMP_CAT=[['comida',/ifood|rappi|restaur|lanch|padaria|panific|mercado|supe
 function impCatAuto(desc){const k=impKey(desc);if(S.catAprende&&S.catAprende[k]&&S.cats.some(c=>c.id===S.catAprende[k]))return S.catAprende[k];
   const d=' '+norm(desc)+' ';for(const [g,re] of IMP_CAT)if(re.test(d)){const c=S.cats.find(c=>c.id===g)||S.cats.find(c=>norm(c.nome).includes(g==='casa'?'casa':g==='saude'?'saude':g));if(c)return c.id;break;}
   return (S.cats.find(c=>c.id==='outros')||S.cats[S.cats.length-1]||{}).id||'';}
-function impPreparar(lido,tipo){const L=lido.linhas.slice(0,500);tipo=tipo||lido.tipo;
+// Assinatura de cada linha do arquivo: importar o mesmo arquivo de novo não duplica nada.
+const impSig=(tipo,x)=>`${tipo==='cartao'?'c':'k'}|${x.data}|${Math.round(Math.abs(x.v)*100)}|${norm(String(x.desc||'')).replace(/\s+/g,' ').slice(0,40)}`;
+let impJa=new Set();
+function impPreparar(lido,tipo){const L=lido.linhas.slice(0,500);tipo=tipo||lido.tipo;impJa=new Set([...S.lanc,...S.parcelas].map(x=>x.sig).filter(Boolean));
   const gSign=tipo==='cartao'?(L.filter(x=>x.v>0).length>=L.filter(x=>x.v<0).length?1:-1):-1;
   const fatM=tipo==='cartao'&&L.length?mesFatura(L.map(x=>x.data).sort().pop()):ymOf(hojeS());
   const itens=L.map((x,i)=>{const gasto=Math.sign(x.v)===gSign,val=Math.round(Math.abs(x.v)*100)/100,pc=tipo==='cartao'&&gasto?impParcela(x.desc):null;
-    const it={i,data:x.data,desc:String((pc?pc.desc:x.desc)||'Compra').slice(0,60),valor:val,tipo:gasto?'gasto':'entrada',pc,cat:gasto?impCatAuto(pc?pc.desc:x.desc):'',ok:true,nota:''};
+    const it={i,data:x.data,desc:String((pc?pc.desc:x.desc)||'Compra').slice(0,60),valor:val,tipo:gasto?'gasto':'entrada',pc,cat:gasto?impCatAuto(pc?pc.desc:x.desc):'',ok:true,nota:'',sig:impSig(tipo,x)};
     const nd=norm(x.desc);
-    if(tipo==='cartao'&&!gasto){it.ok=false;it.nota='Pagamento ou estorno: não entra como gasto';}
+    if(tipo==='cartao'&&!gasto){it.ok=false;it.fora=1;it.nota='Pagamento ou estorno: não entra como gasto';}
     else if(tipo==='conta'&&/pagamento.*(fatura|cartao)|fatura.*cartao|pgto.*cartao|pag(to)? (de )?fatura/.test(nd)){it.ok=false;it.nota='Pagamento da fatura: marco a fatura do mês como paga';it.casa={key:'fat',nome:'Fatura do cartão',tipo:'gasto'};}
     else{const fx=gasto&&S.fixas.find(f=>{const w=norm(f.nome).split(' ').find(w=>w.length>=4);return w&&nd.includes(w)&&Math.abs(fixaVal(f,ymOf(x.data))-val)<=Math.max(5,val*0.15);});
       const rd=!gasto&&S.rendas.find(r=>{const w=norm(r.nome).split(' ').find(w=>w.length>=4);const rv=r.valor||0;return (w&&nd.includes(w))||(rv>0&&Math.abs(rv-val)<=rv*0.1);});
       const dup=S.lanc.find(l=>Math.abs(l.valor-(pc?val*pc.n:val))<0.02&&Math.abs(mDiffD(l.data,x.data))<=2)||(pc&&S.parcelas.find(p=>Math.abs(p.valor-val)<0.02&&p.n===pc.n));
-      if(dup){it.ok=false;it.nota='Parece já lançado no app';}
+      if(impJa.has(it.sig)){it.ok=false;it.nota='Já importado antes';it.ja=1;}
+      else if(dup){it.ok=false;it.nota='Parece já lançado no app';}
       else if(fx){it.ok=false;it.nota=`Conta fixa ${fx.nome}: marco como paga`;it.casa={key:'f:'+fx.id,nome:fx.nome,tipo:'gasto'};}
       else if(rd){it.ok=false;const pt=partes(rd).sort((a,b)=>Math.abs(a.valor-val)-Math.abs(b.valor-val))[0];it.nota=`Renda ${rd.nome}: marco como recebida`;it.casa={key:pt.k,nome:rd.nome,tipo:'entrada'};}}
     return it;});
-  IMP={tipo,itens,saldo:lido.saldo,fatM,lido,usarSaldo:!!(lido.saldo&&lido.saldo.data>=addD(hojeS(),-7))};}
+  const venc=S.diaFatura||10,cm0=ymOf(hojeS());
+  IMP={tipo,itens,saldo:lido.saldo,fatM,lido,usarSaldo:!!(lido.saldo&&lido.saldo.data>=addD(hojeS(),-7)),jaPaga:tipo==='cartao'&&(fatM<cm0||fatM===cm0&&Number(hojeS().slice(8))>venc)};}
 const mDiffD=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
 function impHtml(){const I=IMP,sel=I.itens.filter(x=>x.ok),tot=sel.reduce((a,x)=>a+(x.tipo==='gasto'?x.valor:0),0),cm=ymOf(hojeS());
   const opM=[-2,-1,0,1,2,3].map(k=>addM(cm,k));if(!opM.includes(I.fatM))opM.push(I.fatM);
@@ -737,30 +744,36 @@ function impHtml(){const I=IMP,sel=I.itens.filter(x=>x.ok),tot=sel.reduce((a,x)=
   ${I.tipo==='cartao'?`<label class="fld"><span>Esta é a fatura de</span><select id="impfm">${opM.sort().map(m=>`<option value="${m}"${m===I.fatM?' selected':''}>${mLong(m)} de ${m.slice(0,4)}</option>`).join('')}</select></label>
     ${num(S.faturas[I.fatM]||0)>0?`<p class="muted" style="font-size:13px;margin:-4px 0 10px">Você tinha informado ${brl0(num(S.faturas[I.fatM]))} para esta fatura. A importação troca esse valor pelas compras do arquivo.</p>`:''}`:''}
   ${I.saldo?`<label class="impsdl"><input type="checkbox" id="impsd"${I.usarSaldo?' checked':''}> Atualizar o saldo para <b>${brl(I.saldo.valor)}</b> (extrato até ${I.saldo.data.slice(8)}/${I.saldo.data.slice(5,7)})</label>`:''}
-  <div class="impl">${I.itens.map(x=>`<div class="impr${x.ok?'':' off'}"><input type="checkbox" class="impc" data-v="${x.i}"${x.ok?' checked':''} aria-label="Importar ${esc(x.desc)}">
+  ${I.itens.length&&I.itens.every(x=>x.ja||!x.ok)&&I.itens.some(x=>x.ja)?`<div class="alert">Este arquivo já foi importado. Nada novo para trazer: importar de novo duplicaria os valores.</div>`:I.itens.some(x=>x.ja)?`<p class="muted" style="font-size:13px;margin:0 0 8px">${I.itens.filter(x=>x.ja).length} linhas já tinham sido importadas e ficaram de fora.</p>`:''}
+  ${I.tipo==='cartao'?`<label class="impsdl"><input type="checkbox" id="impjp"${I.jaPaga?' checked':''}> Esta fatura já foi paga</label><p class="muted" style="font-size:13px;margin:-4px 0 10px">Marcada como paga, ela não entra de novo no que ainda sai do mês. As próximas faturas continuam contando.</p>`:''}
+  <div class="impl">${I.itens.filter(x=>!x.fora).map(x=>`<div class="impr${x.ok?'':' off'}"><input type="checkbox" class="impc" data-v="${x.i}"${x.ok?' checked':''} aria-label="Importar ${esc(x.desc)}">
     <div class="impd"><b>${esc(x.desc)}</b>${x.pc?` <span class="okt">${x.pc.k}/${x.pc.n}</span>`:''}<span>${x.data.slice(8)}/${x.data.slice(5,7)}${x.nota?' · '+esc(x.nota):''}</span>
     ${x.tipo==='gasto'?`<select class="impcat" data-v="${x.i}" aria-label="Categoria de ${esc(x.desc)}">${S.cats.map(c=>`<option value="${c.id}"${c.id===x.cat?' selected':''}>${esc(c.nome)}</option>`).join('')}</select>`:''}</div>
     <div class="impv ${x.tipo==='gasto'?'':'pos'}">${x.tipo==='gasto'?'':'+'}${brl(x.valor)}</div></div>`).join('')}</div>
+  ${I.itens.some(x=>x.fora)?`<details class="sxd"><summary>Não entram como gasto (${I.itens.filter(x=>x.fora).length})</summary><p class="muted" style="font-size:13px;margin:6px 0">Pagamento da fatura anterior e estornos. Não precisa marcar nada aqui.</p>${I.itens.filter(x=>x.fora).map(x=>`<div class="row"><div class="grow">${esc(x.desc)}<div class="muted">${x.data.slice(8)}/${x.data.slice(5,7)}</div></div><div class="num pos">+${brl(x.valor)}</div></div>`).join('')}</details>`:''}
   <div style="position:sticky;bottom:0;background:var(--panel,#10304f);padding:10px 0 4px"><button class="btn" data-a="extok" style="width:100%">Importar ${sel.length} ${sel.length===1?'item':'itens'}${tot?` · ${brl0(tot)} em gastos`:''}</button></div>`;}
 function impAbrir(txt,nome){let lido=null;const t=String(txt||'');
   if(/<OFX>|OFXHEADER|<STMTTRN>/i.test(t))lido=lerOFX(t);else lido=lerCSV(t,nome);
   if(!lido||!lido.linhas.length){toast('Não consegui ler este arquivo. Use OFX ou CSV exportado do app do banco.');return;}
-  impPreparar(lido);abrir(impHtml());}
+  impPreparar(lido);IMP.nome=nome||'';abrir(impHtml());}
 function impRedesenhar(){const sc=$('panel').scrollTop;$('panel').innerHTML='<div class="grab" aria-hidden="true"><i></i></div>'+impHtml();$('panel').scrollTop=sc;}
 function impConfirmar(){const I=IMP;if(!I)return;const sel=I.itens.filter(x=>x.ok);if(!sel.length){toast('Nada marcado para importar');return;}
-  const ts=d=>Date.parse(d+'T12:00:00');let n=0;S.catAprende=S.catAprende||{};
-  if(I.tipo==='cartao'){const M=$('impfm')?$('impfm').value:I.fatM;if(num(S.faturas[M]||0)>0)S.faturas[M]=0;
+  const ts=d=>Date.parse(d+'T12:00:00');let n=0;S.catAprende=S.catAprende||{};const lote=uid(),cmL=ymOf(hojeS());
+  const reg={id:lote,ts:Date.now(),tipo:I.tipo,nome:String(I.nome||'').slice(0,60),n:0,marcas:[],antes:{saldo:S.saldo,saldoData:S.saldoData,saldoTs:S.saldoTs}};
+  if(I.tipo==='cartao'){const M=$('impfm')?$('impfm').value:I.fatM;reg.mes=M;if(num(S.faturas[M]||0)>0){reg.fatAntes=[M,S.faturas[M]];S.faturas[M]=0;}
     for(const x of sel){const pid=uid();
-      if(x.pc){S.parcelas.push({id:pid,desc:x.desc,valor:x.valor,n:x.pc.n,inicio:addM(M,-(x.pc.k-1)),imp:1});
-        if(x.pc.k===1)S.lanc.push({id:uid(),tipo:'gasto',valor:Math.round(x.valor*x.pc.n*100)/100,cat:x.cat,pag:'credito',desc:x.desc,data:x.data,ts:ts(x.data),parcela:pid,n:x.pc.n,imp:1});}
-      else{S.parcelas.push({id:pid,desc:x.desc,valor:x.valor,n:1,inicio:M,imp:1});S.lanc.push({id:uid(),tipo:'gasto',valor:x.valor,cat:x.cat,pag:'credito',desc:x.desc,data:x.data,ts:ts(x.data),parcela:pid,n:1,imp:1});}
-      n++;}}
-  else for(const x of sel){S.lanc.push({id:uid(),tipo:x.tipo,valor:x.valor,cat:x.tipo==='gasto'?x.cat:'',pag:'conta',desc:x.desc,data:x.data,ts:ts(x.data),imp:1});n++;}
+      if(x.pc){S.parcelas.push({id:pid,desc:x.desc,valor:x.valor,n:x.pc.n,inicio:addM(M,-(x.pc.k-1)),imp:1,lote,sig:x.sig});
+        if(x.pc.k===1)S.lanc.push({id:uid(),tipo:'gasto',valor:Math.round(x.valor*x.pc.n*100)/100,cat:x.cat,pag:'credito',desc:x.desc,data:x.data,ts:ts(x.data),parcela:pid,n:x.pc.n,imp:1,lote});}
+      else{S.parcelas.push({id:pid,desc:x.desc,valor:x.valor,n:1,inicio:M,imp:1,lote,sig:x.sig});S.lanc.push({id:uid(),tipo:'gasto',valor:x.valor,cat:x.cat,pag:'credito',desc:x.desc,data:x.data,ts:ts(x.data),parcela:pid,n:1,imp:1,lote});}
+      n++;}
+    if($('impjp')&&$('impjp').checked&&M===cmL&&!marc(S,cmL,'fat')){const dv=Math.min(Number(S.diaFatura)||10,Number(hojeS().slice(8)));marcarEm('fat',fatura(S,M),'gasto','Fatura do cartão',`${M}-${String(dv).padStart(2,'0')}`);reg.marcas.push([cmL,'fat']);}}
+  else for(const x of sel){S.lanc.push({id:uid(),tipo:x.tipo,valor:x.valor,cat:x.tipo==='gasto'?x.cat:'',pag:'conta',desc:x.desc,data:x.data,ts:ts(x.data),imp:1,lote,sig:x.sig});n++;}
   for(const x of sel)if(x.tipo==='gasto'&&x.cat){const k=impKey(x.desc);if(k)S.catAprende[k]=x.cat;}
   const ks=Object.keys(S.catAprende);if(ks.length>500)for(const k of ks.slice(0,ks.length-500))delete S.catAprende[k];
   if(I.saldo&&$('impsd')&&$('impsd').checked){S.saldo=I.saldo.valor;S.saldoData=I.saldo.data;S.saldoTs=Date.parse(I.saldo.data+'T23:59:59');delete S.saldoPend;}
   let marcou=0;const cmI=ymOf(hojeS());
-  if(I.tipo==='conta')for(const x of I.itens)if(x.casa&&ymOf(x.data)===cmI&&!marc(S,cmI,x.casa.key)){marcarEm(x.casa.key,x.valor,x.casa.tipo,x.casa.nome,x.data);marcou++;}
+  if(I.tipo==='conta')for(const x of I.itens)if(x.casa&&ymOf(x.data)===cmI&&!marc(S,cmI,x.casa.key)){marcarEm(x.casa.key,x.valor,x.casa.tipo,x.casa.nome,x.data);reg.marcas.push([cmI,x.casa.key]);marcou++;}
+  reg.n=n;reg.saldo=!!(I.saldo&&$('impsd')&&$('impsd').checked);S.imports=[reg,...(S.imports||[])].slice(0,10);
   const fimExt=I.tipo==='conta'?(I.saldo&&I.saldo.data)||I.itens.map(x=>x.data).sort().pop():null;
   save();const rec=impRecorrentes();IMP=null;fechar();render();if(marcou)setTimeout(()=>toast(`${marcou} conta${marcou>1?'s':''} do mês marcada${marcou>1?'s':''} pelo extrato`),1600);
   const conf=fimExt&&ymOf(fimExt)===cmI?pend(cmI).filter(it=>!it.feito&&Number(it.dia)<=Number(fimExt.slice(8))):[];
@@ -837,6 +850,14 @@ function apagar(id){S.fixas=S.fixas.filter(f=>!(f.emp&&f.emp.lanc===id));const l
   S.lanc=S.lanc.filter(x=>x.id!==id);save();}
 // Marca como pago/recebido algo que aconteceu numa data passada (extrato). O lançamento leva a data do extrato,
 // então não desconta de novo do saldo que já veio do banco.
+// Desfaz uma importação inteira: tira o que ela trouxe, as contas que ela marcou e volta o saldo e a fatura de antes.
+function desfazerImp(id){const r=(S.imports||[]).find(x=>x.id===id);if(!r)return 0;
+  const rm=new Set();S.parcelas=S.parcelas.filter(p=>p.lote!==id);S.lanc=S.lanc.filter(l=>{if(l.lote===id){rm.add(l.id);return false;}return true;});
+  for(const [m,k] of r.marcas||[]){const v=S.marcas[m]&&S.marcas[m][k];if(typeof v==='string')S.lanc=S.lanc.filter(l=>l.id!==v);if(S.marcas[m])delete S.marcas[m][k];}
+  if(r.fatAntes)S.faturas[r.fatAntes[0]]=r.fatAntes[1];if(r.saldo&&r.antes){S.saldo=r.antes.saldo;S.saldoData=r.antes.saldoData;S.saldoTs=r.antes.saldoTs;}
+  S.imports=S.imports.filter(x=>x.id!==id);save();return r.n;}
+function impListaHtml(){const L=(S.imports||[]).slice(0,5);if(!L.length)return '';
+  return `<div class="card impls"><h2>Importações</h2><p class="muted" style="margin-top:0">Importou errado ou duas vezes? Desfaça e tudo o que veio daquele arquivo sai.</p>${L.map(r=>{const d=new Date(r.ts);return `<div class="row"><div class="grow"><b>${r.tipo==='cartao'?`Fatura${r.mes?' de '+mLong(r.mes):''}`:'Extrato da conta'}</b><div class="muted">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} · ${r.n} ${r.n===1?'item':'itens'}${r.nome?' · '+esc(r.nome):''}</div></div><button type="button" class="btn sm ghost" data-a="impdesf" data-v="${r.id}">Desfazer</button></div>`;}).join('')}</div>`;}
 function marcarEm(key,valor,tipo,nome,data){const m=ymOf(data);S.marcas[m]=S.marcas[m]||{};if(S.marcas[m][key])return;
   const id=uid();S.lanc.push({id,tipo,valor:Math.round(num(valor)*100)/100,cat:'_rec',pag:'conta',desc:nome,data,ts:Date.parse(data+'T12:00:00')});S.marcas[m][key]=id;}
 function confHtml(L,fim){return `<h2 style="margin:0 0 4px">Confira o mês</h2><p class="muted" style="margin:0 0 10px">Estas contas e rendas eram até o dia ${Number(fim.slice(8))}, mas não achei no extrato. Marque o que já foi pago ou recebido, para o saldo e a previsão baterem.</p>
@@ -1077,7 +1098,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.52';
+const VERSAO='1.53';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -1147,6 +1168,8 @@ const ESP=[['vermelho','Sair do vermelho'],['controle','Saber para onde vai o di
 let onbEsp={itens:[],texto:''},espRec=null;
 // O que a pessoa falou/escreveu marca sozinho as opções que combinam (sem IA, na hora).
 const ESP_PISTA={vermelho:/vermelh|negativ|apertad|sem dinheiro|fim do mes|no limite|cheque especial|devendo/,controle:/para onde vai|pra onde vai|onde (eu )?gasto|controlar (os |meus )?gastos|organiz|anotar|saber quanto|controle/,juntar:/juntar|guardar|poupar|economiz|reserva|sobrar|investir/,dividas:/divida|quitar|emprestimo|negociar|serasa|nome sujo|pagar o que devo/,cartao:/cartao|fatura|credito|parcel/,compras:/posso comprar|se da pra comprar|se cabe|comprar (um|uma)|compra/,futuro:/futuro|planej|aposentad|casa propria|viagem|faculdade|filho|carro novo/};
+// A caixa cresce com o texto (até um limite) e acompanha o fim do que está sendo falado.
+function espAltura(t){if(!t)return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,320)+'px';t.scrollTop=t.scrollHeight;}
 function espMarcar(t){const n=norm(t||'');let novos=0;for(const [k,re] of Object.entries(ESP_PISTA))if(re.test(n)&&!onbEsp.itens.includes(k)){onbEsp.itens.push(k);novos++;const b=document.querySelector(`[data-a="onbesp"][data-v="${k}"]`);if(b){b.classList.add('on');b.setAttribute('aria-pressed','true');}}return novos;}
 let onbObj={meses:12},onbFat=0,onbLista=[];
 const PRAZOS=[[1,'1 mês'],[2,'2 meses'],[3,'3 meses'],[4,'4 meses'],[5,'5 meses'],[6,'6 meses'],[9,'9 meses'],[12,'1 ano'],[18,'1 ano e meio'],[24,'2 anos'],[36,'3 anos'],[48,'4 anos'],[60,'5 anos']];
@@ -1323,7 +1346,7 @@ function vFaturas(){const cm=ymOf(hojeS());let ult=0;for(const [m,v] of Object.e
   <div class="card"><label for="diaf" style="margin-top:0">Dia de vencimento da fatura</label><select id="diaf" data-set="diaFatura"><option value="">Escolha o dia</option>${[...Array(31)].map((_,n)=>`<option value="${n+1}" ${S.diaFatura===n+1?'selected':''}>Dia ${n+1}</option>`).join('')}</select>
   <label for="fecf">Dia de fechamento da fatura</label><select id="fecf" data-set="diaFechamento"><option value="">Escolha o dia</option>${[...Array(31)].map((_,n)=>`<option value="${n+1}" ${S.diaFechamento===n+1?'selected':''}>Dia ${n+1}</option>`).join('')}</select>
   <p class="muted" style="margin-bottom:0">${S.diaFechamento?`Melhor dia para comprar no crédito: <b>dia ${S.diaFechamento}</b>. Compras até o dia ${S.diaFechamento-1||'anterior'} caem na fatura que vence logo; a partir do dia ${S.diaFechamento}, na seguinte.`:'Com o fechamento, o app sabe em qual fatura cada compra cai e avisa o melhor dia de comprar.'}</p></div>
-  <div class="card">${rows}${H<24?`<button class="btn sm ghost" data-a="fatmais" style="margin-top:10px">+ Adicionar fatura de ${mLong(addM(cm,H))}</button>`:''}</div><div class="card"><h2>Parcelas de compras novas</h2>${par}</div>`;}
+  <div class="card">${rows}${H<24?`<button class="btn sm ghost" data-a="fatmais" style="margin-top:10px">+ Adicionar fatura de ${mLong(addM(cm,H))}</button>`:''}</div><div class="card"><h2>Parcelas de compras novas</h2>${par}</div>${impListaHtml()}`;}
 
 function vComprar(){return `<h1 style="font-size:32px">Posso comprar?</h1><p class="muted">Simule antes de passar o cartão. O Rumo refaz os próximos ${S.horiz||6} meses e diz o impacto nos seus objetivos.</p>${iaEndereco()&&(S.iaN||0)<3?hint('posso comprar uma TV de 2 mil em 10x?'):''}
   <div class="card"><label for="cn">O que é</label><input id="cn" placeholder="Ex.: Máquina de lavar">
@@ -1514,7 +1537,7 @@ const verMais=new Set();
 function cortaLista(id,itens,n=3,rot='Ver todas'){if(itens.length<=n+1||verMais.has(id))return itens.join('')+(itens.length>n+1?`<button type="button" class="lnk vmais" data-a="vermais" data-v="${id}">Mostrar menos</button>`:'');
   return itens.slice(0,n).join('')+`<button type="button" class="lnk vmais" data-a="vermais" data-v="${id}">${rot} (${itens.length}) ›</button>`;}
 function lista(key,corta){const c=CFG[key];S[key]=S[key]||[];
-  const its=S[key].map((r,i)=>`<button class="li" data-a="editar" data-k="${key}" data-i="${i}"><div class="grow"><b>${esc(r.nome||'Sem nome')}</b>${r.ia?' <span class="iatag">sugerido pela IA</span>':''}<div class="muted">${c.sub(r)}</div></div><span class="num">${brl(key==='cats'?num(r.teto):key==='rendas'?totRenda(r):num(r.valor))}</span><span class="muted" aria-hidden="true">›</span></button>`);
+  const its=S[key].map((r,i)=>`<button class="li" data-a="editar" data-k="${key}" data-i="${i}"><div class="grow">${r.ia?'<span class="iatag iatop">sugerido pela IA</span>':''}<b class="linm">${esc(r.nome||'Sem nome')}</b><div class="muted">${c.sub(r)}</div></div><span class="num">${brl(key==='cats'?num(r.teto):key==='rendas'?totRenda(r):num(r.valor))}</span><span class="muted" aria-hidden="true">›</span></button>`);
   return (corta?cortaLista('l:'+key,its):its.join(''))+`<button class="btn sm ghost" data-a="editar" data-k="${key}" data-i="-1" style="margin-top:8px">+ ${c.add}</button>`;}
 const REGF={nome:v=>!v.trim()?'Dê um nome.':v.trim().length>40?'Use até 40 letras.':'',
   valor:v=>!v.trim()?'Informe o valor.':num(v)<=0?'O valor precisa ser maior que zero.':num(v)>9999999?'Valor alto demais.':'',
@@ -1598,7 +1621,7 @@ function vAjustes(){return `<h1 style="font-size:32px">${S.setup?'Ajustes':'Conf
   ${S.setup&&(S.semCartao||!S.vr.ativo)?`<div class="card"><h2>Adicionar</h2><p class="muted" style="margin-top:0">Começou a usar? Toque para incluir no seu planejamento.</p><div class="chips">${S.semCartao?'<button type="button" class="chip" data-a="addcartao">+ Cartão de crédito</button>':''}${S.vr.ativo?'':'<button type="button" class="chip" data-a="addvr">+ VR ou VA</button>'}</div></div>`:''}
   <div class="card"><h2>Margem de segurança</h2><p class="muted" style="margin-top:0">Quanto você quer que sobre na conta, no mínimo, no fim de cada mês, para imprevistos como um remédio ou um conserto.</p><div class="money"><span>R$</span><input data-set="folga" data-money inputmode="numeric" value="${fmtMoney(S.folga)}" placeholder="Ex.: 500,00" aria-label="Margem de segurança"></div><p class="muted">Se uma compra fizer algum mês terminar com menos que isso, o Posso comprar? avisa em amarelo, mesmo cabendo no caixa. Para sair do vermelho, comece com um valor pequeno, como R$ 100.</p></div>
   ${S.setup?'':'<button class="btn" data-a="concluir" style="width:100%">Concluir configuração</button>'}
-  <div class="card"><h2>Importar do banco</h2><p class="muted" style="margin-top:0">Baixe o extrato da conta ou a fatura do cartão no app do banco (OFX ou CSV) e traga para cá. O arquivo é lido aqui no aparelho. O app aprende as categorias que você corrigir.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" data-a="impabrir">Escolher arquivo</button><button type="button" class="lnk" data-a="plus">Conectar o banco sozinho? Rumo+ ›</button></div></div>
+  <div class="card"><h2>Importar do banco</h2><p class="muted" style="margin-top:0">Baixe o extrato da conta ou a fatura do cartão no app do banco (OFX ou CSV) e traga para cá. O arquivo é lido aqui no aparelho. O app aprende as categorias que você corrigir.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" data-a="impabrir">Escolher arquivo</button><button type="button" class="lnk" data-a="plus">Conectar o banco sozinho? Rumo+ ›</button></div></div>${impListaHtml()}
   <button type="button" class="card plusc" data-a="plus"><span class="plusb">Rumo+</span><b>Ideias para uma versão paga</b><span class="muted">Banco conectado, dicas diárias do que muda no seu bolso, impostos e direitos. Ainda não existe nem é cobrado: diga o que faria falta.</span><span class="lnk" aria-hidden="true">Ver ›</span></button>
   ${S.setup?`<details class="card mais"${maisAberto?' open':''}><summary>Mais opções<span class="muted">IA, privacidade e backup</span></summary>
   <div class="sub"><h2>Entender com IA</h2><p class="muted" style="margin-top:0">Com a IA ligada, o que você fala ou escreve no Lançar é entendido por uma inteligência artificial, inclusive vários gastos numa frase só. Desligada, o app usa o leitor simples, que funciona sem internet.</p>
@@ -2146,7 +2169,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
     if(!(Number(S.saldoTs)>0))S.saldoPend=Date.now();
     S.setup=true;config=false;onbObj={meses:12};onbLista=[];save();aba='inicio';trans(()=>{render();try{scrollTo(0,0);}catch(err){}});toast(criados.length>1?`Pronto: ${criados.length} objetivos`:criados.length?`Pronto: ${criados[0].nome}`:'Tudo pronto!');festa();return;}
   if(a==='espmic'){if(espRec&&espRec.r){espRec.r.parar();return;}const t=$('espt'),base=t.value.trim();b.classList.add('on');$('espst').textContent='Ouvindo… fale o que você espera do Rumo.';
-    espRec={ouvindo:true,r:escutar({pausa:2600,espera:8000,texto:x=>{t.value=(base?base+' ':'')+x;},erro:m=>{$('espst').textContent=m;},fim:(x)=>{const r=espRec;espRec=null;b.classList.remove('on');onbEsp.texto=t.value.slice(0,500);const n=espMarcar(t.value);$('espst').textContent=n?`Marquei ${n} opç${n>1?'ões':'ão'} pelo que você falou. Dá para desmarcar.`:(t.value.trim()?'Anotei. Marque as opções acima se quiser.':'Não ouvi nada. Toque em Falar de novo.');}})};return;}
+    espRec={ouvindo:true,r:escutar({pausa:2600,espera:8000,texto:x=>{t.value=(base?base+' ':'')+x;espAltura(t);},erro:m=>{$('espst').textContent=m;},fim:(x)=>{const r=espRec;espRec=null;b.classList.remove('on');onbEsp.texto=t.value.slice(0,500);const n=espMarcar(t.value);$('espst').textContent=n?`Marquei ${n} opç${n>1?'ões':'ão'} pelo que você falou. Dá para desmarcar.`:(t.value.trim()?'Anotei. Marque as opções acima se quiser.':'Não ouvi nada. Toque em Falar de novo.');}})};return;}
   if(a==='onbesp'){const k=b.dataset.v,i=onbEsp.itens.indexOf(k);if(i>=0)onbEsp.itens.splice(i,1);else if(ESP.some(x=>x[0]===k))onbEsp.itens.push(k);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',String(i<0));return;}
   if(a==='onbmais'){const nome=String(onbObj.nome||'').trim(),valor=num(onbObj.valor);if(!nome||!(valor>0)){$('onberr').textContent=!nome?'Dê um nome ao objetivo antes de adicionar outro.':'Informe quanto precisa antes de adicionar outro.';return;}if(num(onbObj.guardado)>valor){$('obgerr').textContent='O que já tem guardado não pode passar do valor do objetivo.';return;}
     if(onbLista.length>=8){$('onberr').textContent='Já são 8 objetivos. Os outros você cria depois na aba Objetivos.';return;}
@@ -2290,6 +2313,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='iaoutra'){calar();const t=$('lt');$('iaacao').innerHTML='';$('micst').textContent='';if(t){t.value='';t.focus();}return;}
   if(a==='iaresumo'){S.iaResumo=b.dataset.v==='on';save();render();return;}
   if(a==='vermais'){const k=b.dataset.v;if(verMais.has(k))verMais.delete(k);else verMais.add(k);const y=scrollY;render();scrollTo(0,y);return;}
+  if(a==='impdesf'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocar de novo para desfazer';b.classList.remove('ghost');return;}const n=desfazerImp(b.dataset.v);render();toast(`Importação desfeita: ${n} ${n===1?'item saiu':'itens saíram'}`);return;}
   if(a==='confok'){const cm=ymOf(hojeS());let n=0;const P=pend(cm);for(const c of $('panel').querySelectorAll('.confc:checked')){const it=P.find(x=>x.key===c.dataset.ck);if(it&&!it.feito){const dd=Math.min(Number(it.dia)||1,Number(hojeS().slice(8)));marcarEm(it.key,it.valor,it.tipo,it.nome,`${cm}-${String(dd).padStart(2,'0')}`);n++;}}save();fechar();render();toast(n?`${n} marcado${n>1?'s':''}`:'Nada marcado');return;}
   if(a==='fatpaga'){const cm=ymOf(hojeS());marcar('fat',fatura(S,cm),'gasto','Fatura do cartão');render();toast(marc(S,cm,'fat')?'Fatura do mês marcada como paga':'Fatura desmarcada');return;}
   if(a==='iaaprende'){S.iaAprende=b.dataset.v==='on';delete S.aprPerg;if(!S.iaAprende)S.aprFila=[];save();{const q=b.closest('.aprq');if(q)q.remove();else render();}toast(S.iaAprende?'Obrigado! A IA vai aprender com suas correções.':'Certo, suas correções ficam só aqui.');aprEnviar();return;}
@@ -2366,7 +2390,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(['sxvenc','sxcump','sxvez','sxini','sxdur'].includes(el.id)){calcSaida();return;}if(el.id==='sxr'){abrirSaida(el.value);return;}
   if(el.id==='hzsel'){const n=+el.value;if(n>=2&&n<=24&&n!==S.horiz){S.horiz=n;save();render();}return;}
   if(el.id==='onfat'){onbFat=num(el.value);return;}
-  if(el.id==='espt'){onbEsp.texto=el.value.slice(0,500);clearTimeout(espRec&&espRec.t);if(!espRec||!espRec.ouvindo){const n=espMarcar(el.value);if(n&&$('espst'))$('espst').textContent=`Marquei ${n} opç${n>1?'ões':'ão'} pelo que você escreveu. Dá para desmarcar.`;}return;}
+  if(el.id==='espt'){espAltura(el);onbEsp.texto=el.value.slice(0,500);clearTimeout(espRec&&espRec.t);if(!espRec||!espRec.ouvindo){const n=espMarcar(el.value);if(n&&$('espst'))$('espst').textContent=`Marquei ${n} opç${n>1?'ões':'ão'} pelo que você escreveu. Dá para desmarcar.`;}return;}
   if(el.id==='obm'){if(el.value==='data'){$('obdtw').classList.remove('hide');const d=$('obdt');const cm=ymOf(hojeS());onbObj.data=d.value;onbObj.meses=Math.min(120,Math.max(1,mDiff(cm,d.value)));setTimeout(()=>d.focus(),30);}else{$('obdtw').classList.add('hide');delete onbObj.data;onbObj.meses=+el.value||12;}if($('obprev'))$('obprev').textContent=onbPrev();return;}
   if(el.id==='obn'){onbObj.nome=el.value;onbObj.tpl=null;return;}
   if(el.id==='obv'){onbObj.valor=num(el.value);if($('obprev'))$('obprev').textContent=onbPrev();return;}
