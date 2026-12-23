@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hRxn+zmkcDyXjEhSqeCfnMA1IKyPc3Fb8LhG09fLWFg='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMbFejPCTr9Cb0NkyV+WxLipLMrpx9DiKTg1dKBsJHo='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -1247,7 +1247,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.67';
+const VERSAO='1.68';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2097,7 +2097,7 @@ async function fotoEnviar(f){if(!iaEndereco())return;abrir(`<div class="fotow"><
   const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),45000);usoMais('bt','foto');
   try{const r=await fetch(`${iaEndereco()}/foto`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:S.iaCodigo||'',imagem:img}),signal:ctrl.signal});clearTimeout(t);
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){fotoMostrar({erro:j.erro==='limite_dia'?'Chegou ao limite de fotos de hoje. Amanhã volta; até lá, escreva o que é no Posso?.':j.erro==='codigo_invalido'?'Código da IA inválido. Confira em Ajustes → IA.':'A IA não conseguiu olhar a foto agora. Tente de novo em instantes.'});return;}
+    if(!r.ok){fotoMostrar({erro:j.erro==='limite_dia'?'Chegou ao limite de fotos de hoje. Amanhã volta; até lá, escreva o que é no Posso?.':j.erro==='codigo_invalido'?'Código da IA inválido. Confira em Ajustes → IA.':'A IA não conseguiu olhar a foto agora. Tente de novo em instantes.',cod:`${r.status} ${String(j.erro||'').slice(0,30)}${j.detalhe?' · '+String(j.detalhe).slice(0,120):''}`});return;}
     FOTO=fotoValidar(j);fotoMostrar(FOTO);}
   catch(e){clearTimeout(t);fotoMostrar({erro:'Sem conexão com a IA agora. Tente de novo.'});}}
 function fotoValidar(j){const t=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>`{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);const v=x=>{x=Number(x);return Number.isFinite(x)&&x>0&&x<5e6?Math.round(x*100)/100:0;};
@@ -2107,7 +2107,7 @@ function fotoValidar(j){const t=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>`{
   if(!o.nome)o.tipo='nada';return o;}
 function fotoValor(o){return o.fipe?o.fipe.valor:o.etq?o.etq:o.min&&o.max?Math.round((o.min+o.max)/2):o.max||o.min||0;}
 function fotoMostrar(o){const mini=fotoMini?`<img class="fotom" src="${fotoMini}" alt="Sua foto">`:'';
-  if(o.erro){abrir(`${mini}<h2>Não deu certo</h2><p>${esc(o.erro)}</p><div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
+  if(o.erro){abrir(`${mini}<h2>Não deu certo</h2><p>${esc(o.erro)}</p>${o.cod?`<p class="muted" style="font-size:13px;margin-top:-4px">Para o suporte: ${esc(o.cod)}</p>`:''}<div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
   if(o.tipo==='pessoa'){abrir(`${mini}<h2>Não analiso pessoas</h2><p class="muted">Fotografe só o produto, de perto e com luz.</p><div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
   if(o.tipo==='nada'){abrir(`${mini}<h2>Não reconheci</h2><p class="muted">Tente mais perto, com luz e com a marca aparecendo. Ou escreva o que é no Posso?.</p><div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fotonao">Escrever o que é</button></div>`);return;}
   const cert=o.confianca==='alta'?'Tenho quase certeza que é':o.confianca==='media'?'Acho que é':'Não tenho certeza, mas parece';
