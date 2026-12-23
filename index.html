@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MMbFejPCTr9Cb0NkyV+WxLipLMrpx9DiKTg1dKBsJHo='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UXgLBbBIY1EqPtyyCK/xxRrMnvB7oL1qafW9IBuXh5s='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -1247,7 +1247,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.68';
+const VERSAO='1.69';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2082,7 +2082,7 @@ function vincDe(t){const n=norm(t||'');if(!n)return '';
 
 // ---------- Foto no Posso? (v1.66): a IA grátis reconhece o produto; carro usa a tabela FIPE ----------
 const CAMSVG='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
-let FOTO=null,fotoMini='';
+let FOTO=null,fotoMini='',ANALISE_PROX=false;
 function fotoEscolher(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';
   i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)fotoEnviar(f);};document.body.appendChild(i);i.click();setTimeout(()=>{if(document.body.contains(i)&&!i.files?.length)i.remove();},60000);}
 // Diminui a foto no aparelho e refaz o JPEG: some o GPS e os outros dados escondidos do arquivo.
@@ -2102,10 +2102,11 @@ async function fotoEnviar(f){if(!iaEndereco())return;abrir(`<div class="fotow"><
   catch(e){clearTimeout(t);fotoMostrar({erro:'Sem conexão com a IA agora. Tente de novo.'});}}
 function fotoValidar(j){const t=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>`{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);const v=x=>{x=Number(x);return Number.isFinite(x)&&x>0&&x<5e6?Math.round(x*100)/100:0;};
   if(!j||typeof j!=='object')return {tipo:'nada'};if(j.tipo==='pessoa')return {tipo:'pessoa'};
-  const o={tipo:['produto','carro','moto'].includes(j.tipo)?j.tipo:'nada',nome:t(j.nome,80),busca:t(j.busca||j.nome,80),confianca:['alta','media','baixa'].includes(j.confianca)?j.confianca:'baixa',min:v(j.preco_min),max:v(j.preco_max),etq:v(j.preco_etiqueta)};
+  const ml=j.mercado&&typeof j.mercado==='object'?j.mercado:null;const o={tipo:['produto','carro','moto'].includes(j.tipo)?j.tipo:'nada',nome:t(j.nome,80),busca:t(j.busca||j.nome,80),confianca:['alta','media','baixa'].includes(j.confianca)?j.confianca:'baixa',min:ml?v(ml.min):0,max:ml?v(ml.max):0,med:ml?v(ml.mediana):0,n:ml?Math.min(999,parseInt(ml.n)||0):0,etq:v(j.preco_etiqueta)};
   if(j.fipe&&typeof j.fipe==='object'&&v(j.fipe.valor))o.fipe={valor:v(j.fipe.valor),modelo:t(j.fipe.modelo,80),ano:Number(j.fipe.ano)||0,ref:t(j.fipe.referencia,30)};
   if(!o.nome)o.tipo='nada';return o;}
-function fotoValor(o){return o.fipe?o.fipe.valor:o.etq?o.etq:o.min&&o.max?Math.round((o.min+o.max)/2):o.max||o.min||0;}
+function fotoValor(o){return o.fipe?o.fipe.valor:o.etq?o.etq:o.med||0;}
+function fotoFonte(o){return o.fipe?'tabela FIPE':o.etq?'preço da etiqueta':o.med?'mediana do Mercado Livre':'';}
 function fotoMostrar(o){const mini=fotoMini?`<img class="fotom" src="${fotoMini}" alt="Sua foto">`:'';
   if(o.erro){abrir(`${mini}<h2>Não deu certo</h2><p>${esc(o.erro)}</p>${o.cod?`<p class="muted" style="font-size:13px;margin-top:-4px">Para o suporte: ${esc(o.cod)}</p>`:''}<div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
   if(o.tipo==='pessoa'){abrir(`${mini}<h2>Não analiso pessoas</h2><p class="muted">Fotografe só o produto, de perto e com luz.</p><div class="cact"><button type="button" class="btn" data-a="foto">Tirar outra foto</button><button type="button" class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
@@ -2114,10 +2115,14 @@ function fotoMostrar(o){const mini=fotoMini?`<img class="fotom" src="${fotoMini}
   const q=encodeURIComponent(o.busca||o.nome);
   const preco=o.fipe?`<div class="fotop"><span class="muted">Tabela FIPE${o.fipe.ref?` (${esc(o.fipe.ref)})`:''}</span><b class="num">${brl(o.fipe.valor)}</b><span class="muted">${esc(o.fipe.modelo)}${o.fipe.ano?` · ${o.fipe.ano}`:''}</span></div>`
     :o.etq?`<div class="fotop"><span class="muted">Preço na etiqueta</span><b class="num">${brl(o.etq)}</b></div>`
-    :o.min||o.max?`<div class="fotop"><span class="muted">Faixa estimada pela IA</span><b class="num">${o.min&&o.max&&o.min!==o.max?`${brl0(o.min)} a ${brl0(o.max)}`:brl0(o.max||o.min)}</b><span class="muted">É uma estimativa: confira o preço real nos links.</span></div>`:'<p class="muted">Não consegui estimar o preço. Veja nos links e digite o valor.</p>';
+    :o.med?`<div class="fotop"><span class="muted">Mercado Livre agora (novos)</span><b class="num">${brl(o.med)}</b><span class="muted">metade dos ${o.n} anúncios fica entre ${brl0(o.min)} e ${brl0(o.max)}</span></div>`
+    :`<div class="fotop"><span class="muted">Não achei o preço na internet agora.</span><label for="fotov" style="margin:6px 0 4px">Quanto custa? (veja nos links)</label><div class="money"><span>R$</span><input id="fotov" inputmode="decimal" data-money placeholder="0,00" autocomplete="off"></div></div>`;
   abrir(`${mini}<span class="okick">${cert}</span><h2 style="margin:4px 0 10px">${esc(o.nome)}</h2>${preco}
   <p class="muted" style="margin:10px 0 4px;font-size:14px">Ver preços agora:</p><div class="chips"><a class="chip" href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener noreferrer">Google Shopping</a><a class="chip" href="https://lista.mercadolivre.com.br/${q}" target="_blank" rel="noopener noreferrer">Mercado Livre</a>${o.tipo==='carro'||o.tipo==='moto'?`<a class="chip" href="https://veiculos.fipe.org.br/" target="_blank" rel="noopener noreferrer">FIPE</a>`:''}</div>
-  <div class="cact" style="margin-top:14px"><button type="button" class="btn" data-a="fotosim">${fotoValor(o)?'É este. Posso comprar?':'É este. Vou digitar o valor'}</button><button type="button" class="btn ghost" data-a="fotonao">Não é este</button></div>`);}
+  <div class="cact" style="margin-top:14px">${iaEndereco()?'<button type="button" class="btn" data-a="fotoanalise">Analisar se posso comprar</button>':''}<button type="button" class="btn ghost" data-a="fotosim">Só simular no Posso?</button><button type="button" class="btn ghost" data-a="fotonao">Não é este</button></div>`);}
+// A foto vira conversa com a assistente: relatório com seus números (pagar à vista, parcelar, financiar, manter, objetivos).
+function fotoPergunta(o,valor){const carro=o.tipo==='carro'||o.tipo==='moto';
+  return `Fotografei ${o.nome}${valor?`, que custa ${rTxt(valor)} (${fotoFonte(o)||'valor que eu digitei'})`:''}${o.fipe&&o.fipe.ano?`, ano ${o.fipe.ano}`:''}. Posso comprar? Me dá uma análise e um planejamento: se cabe hoje, a melhor forma de pagar (à vista, parcelado${carro?', financiado':''} ou juntar antes), quanto afeta meus meses e objetivos${carro?', os custos de manter (IPVA, seguro, combustível, manutenção) e a reserva para manter o carro':''}.`;}
 function fotoParaPosso(nome,valor,carro){irAba('comprar');setTimeout(()=>{const n=$('cn'),v=$('cv');if(n)n.value=String(nome||'').slice(0,60);if(v){v.value=valor?fmtMoney(valor):'';}
   if(carro){const p=$('cp'),r=$('cpr'),f=$('cf');if(f)f.value='conta';if(p)p.value='1';if(r)r.value='1';}
   if(valor)calcCompra();else v?.focus();try{$('res')?.scrollIntoView({behavior:'smooth',block:'center'});}catch(_){}},80);}
@@ -2221,8 +2226,8 @@ function nomeOrdinal(t){const s0=String(t||'');const m=norm(s0).match(/^(?:(?:o 
   if(!m)return s0;const n=ORDN.indexOf(m[1])+1,suf=m[2]==='a'?'ª':'º';const resto=s0.trim().split(/\s+/).slice(s0.trim().split(/\s+/).length-m[3].split(' ').length).join(' ');
   return `${n}${suf} ${resto.charAt(0).toUpperCase()}${resto.slice(1)}`.slice(0,60);}
 function ordinaisIA(o,d=0){if(!o||typeof o!=='object'||d>4)return;for(const k of Object.keys(o)){const v=o[k];if((k==='nome'||k==='descricao')&&typeof v==='string')o[k]=nomeOrdinal(v);else if(v&&typeof v==='object')ordinaisIA(v,d+1);}}
-async function iaEntender(frase,ctx){ctx=ctx||{};frase=vzLimpa(frase);const url=iaEndereco();if(!url)return {erro:'a IA chegou ao limite de hoje e volta amanhã',ms:0};const conv=(ctx.aba||aba)!=='configurar'&&(ehPergunta(frase)||ehConversa(frase)||(CHAT.length>0&&!/\d/.test(frase))),ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),conv?45000:(ctx.aba||aba)==='configurar'||String(frase).length>120?25000:15000),t0=Date.now();iaConta();S.iaN=(S.iaN||0)+1;save();
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frase:String(frase).slice(0,700),categorias:S.cats.map(c=>c.nome),nomes:[...S.fixas,...S.rendas,...S.objs].map(x=>String(x.nome||'').slice(0,40)).filter(Boolean).slice(0,40),hoje:hojeS(),aba:ctx.aba||aba,...(ctx.passo?{passo:ctx.passo}:{}),ultima:ctx.ultima??iaUltima,codigo:S.iaCodigo||'',...(conv&&resumoIA()?{contexto:resumoIA()}:{}),...(conv?{mentor:true,conversa:CHAT.slice(-6).map(m=>({de:m.de,t:String(m.t).slice(0,400)})),perfil:(S.perfil||[]).slice(0,20)}:{})}),signal:ctrl.signal});
+async function iaEntender(frase,ctx){ctx=ctx||{};const anl=ANALISE_PROX;ANALISE_PROX=false;frase=vzLimpa(frase);const url=iaEndereco();if(!url)return {erro:'a IA chegou ao limite de hoje e volta amanhã',ms:0};const conv=(ctx.aba||aba)!=='configurar'&&(ehPergunta(frase)||ehConversa(frase)||(CHAT.length>0&&!/\d/.test(frase))),ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),conv?45000:(ctx.aba||aba)==='configurar'||String(frase).length>120?25000:15000),t0=Date.now();iaConta();S.iaN=(S.iaN||0)+1;save();
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frase:String(frase).slice(0,700),categorias:S.cats.map(c=>c.nome),nomes:[...S.fixas,...S.rendas,...S.objs].map(x=>String(x.nome||'').slice(0,40)).filter(Boolean).slice(0,40),hoje:hojeS(),aba:ctx.aba||aba,...(ctx.passo?{passo:ctx.passo}:{}),ultima:ctx.ultima??iaUltima,codigo:S.iaCodigo||'',...(conv&&resumoIA()?{contexto:resumoIA()}:{}),...(anl?{analise:true}:{}),...(conv?{mentor:true,conversa:CHAT.slice(-6).map(m=>({de:m.de,t:String(m.t).slice(0,400)})),perfil:(S.perfil||[]).slice(0,20)}:{})}),signal:ctrl.signal});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(r.status===401||j.erro==='codigo_invalido'?'código de acesso da IA inválido: confira em Ajustes':j.erro==='limite_dia'?'a IA chegou ao limite de hoje e volta amanhã':r.status===429?'muitos pedidos, tente em 1 minuto':(j.erro||('HTTP '+r.status)));const brutos=Array.isArray(j.itens)&&j.itens.length?j.itens:[j.dados];const lista=brutos.filter(Boolean).slice(0,10).map(validarIA);
     ordinaisIA(j);const acao=ACOES_APP.includes(j.acao)?j.acao:'lancar';
     if(acao==='lancar'&&!lista.length)throw new Error('ia_sem_resposta');
@@ -2810,7 +2815,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(['dicaia','mfazer','mlembra','olho','folga0','folgasug','novoobj','irajuste','catinfo','catstodas','ulttodos','podeinfo','preadd','anoia'].includes(a))usoMais('bt',a);
   if(a==='usoenviar'){const t=usoTexto();if(navigator.share)navigator.share({text:t}).catch(()=>{});else{const mostra=()=>abrir(`<h2>Uso do app</h2><textarea style="width:100%;min-height:200px" readonly>${esc(t)}</textarea><button class="btn ghost" data-a="fechar" style="width:100%;margin-top:10px">Fechar</button>`);try{navigator.clipboard.writeText(t).then(()=>toast('Copiado. Cole na conversa com o Nathan.')).catch(mostra);}catch(_){mostra();}}return;}
   if(a==='foto'){fechar();fotoEscolher();return;}
-  if(a==='fotosim'){const o=FOTO;fechar();if(o)fotoParaPosso(o.nome,fotoValor(o),o.tipo==='carro'||o.tipo==='moto');return;}
+  if(a==='fotoanalise'){const o=FOTO;if(!o)return;const dig=num($('fotov')?.value||'');const v=fotoValor(o)||dig;if(!v){$('fotov')?.focus();toast('Digite quanto custa para eu analisar');return;}if(!fotoValor(o))o.etq=0;
+    const q=fotoPergunta(o,v);fechar();sheetLancar();const t=$('lt');if(t){t.value=q;ltAltura&&ltAltura();ANALISE_PROX=true;rodarIA(q,'enter');}return;}
+  if(a==='fotosim'){const o=FOTO;const dig=num($('fotov')?.value||'');fechar();if(o&&!fotoValor(o)&&dig){fotoParaPosso(o.nome,dig,o.tipo==='carro'||o.tipo==='moto');return;}if(o)fotoParaPosso(o.nome,fotoValor(o),o.tipo==='carro'||o.tipo==='moto');return;}
   if(a==='fotonao'){fechar();fotoParaPosso('',0,false);setTimeout(()=>$('cn')?.focus(),150);return;}
   if(a==='olho'){S.oculto=!S.oculto;save();render();return;}
   if(a==='folga0'){S.folga=0;save();render();toast('Margem zerada por enquanto');return;}
