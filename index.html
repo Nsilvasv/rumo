@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UXgLBbBIY1EqPtyyCK/xxRrMnvB7oL1qafW9IBuXh5s='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZNoB6VEAT2XyOFDMKu/lz6Yb32c53qHFVIQyF2+DP/M='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -1023,7 +1023,8 @@ function catV(id){const tipo=id==='_rec'?'conta':id==='_res'?'guard':CORV[id]?id
 function catIco(id,sz,tipo){const [c,d]=tipo==='entrada'?[CORV.entrada,ICO.entrada]:catV(id);const n=nomeCat(id)||'?';
   return `<span class="cico" style="--c:${c};width:${sz}px;height:${sz}px" aria-hidden="true">${d?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`:esc(n.trim()[0]||'?').toUpperCase()}</span>`;}
 const MIC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const hint=t=>`<button type="button" class="hint" data-a="fale" data-v="${esc(t)}"><span class="hintia">${SPARK}</span><div>Pergunte ao Rumo, por exemplo<br><span>"${esc(t)}"</span></div></button>`;
+// v1.70: sem cartão "Pergunte ao Rumo" nas abas: a IA fica só no botão rosa (um botão só, sem ambiguidade).
+const hint=t=>'';const hintAntigo=t=>`<button type="button" class="hint" data-a="fale" data-v="${esc(t)}"><span class="hintia">${SPARK}</span><div>Pergunte ao Rumo, por exemplo<br><span>"${esc(t)}"</span></div></button>`;
 // Rota: o saldo de fim de mês como um trajeto. Acima da linha d'água em azul, abaixo em rosa.
 let rotaPR=[];
 function rota(pr){rotaPR=pr;const n=pr.length,G=n>6?52:Math.floor(336/n),W=n*G,H=150,T=28,B=118;
@@ -1247,7 +1248,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.69';
+const VERSAO='1.70';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
