@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JfWteW0B34V0mWplOk1zj/kqznYkFXS6g0d8fOnNeAc='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tcMccb/4YhzGqvdajE6GnqUzpa+P6/7Qyb/EHBUZ86k='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -1125,7 +1125,7 @@ const RUMO_ICO='<svg class="bus" viewBox="0 0 24 24" aria-hidden="true"><circle 
 const DESC=[
   {id:'posso',cond:()=>S.lanc.some(l=>l.pag==='credito'),t:'Antes da próxima compra no cartão',d:'O Posso? simula a compra e mostra como ficam os próximos meses e o seu objetivo.',a:'Simular uma compra',v:'comprar'},
   {id:'ia',cond:()=>!!iaEndereco()&&!(S.iaN>0)&&S.lanc.length>=3,t:'Fale em vez de digitar',d:'Toque no botão ✦ e diga, por exemplo, "gastei 30 no uber". O Rumo preenche sozinho e você só confere.'},
-  {id:'saida',cond:()=>S.rendas.some(r=>r.vinc==='clt'),t:'E se você sair do emprego?',d:'No Posso?, o Rumo estima o que você recebe na saída e quantos meses aguenta com as contas de hoje.',a:'Ver a simulação',v:'comprar'},
+  {id:'saida',cond:()=>S.rendas.some(r=>r.vinc==='clt'),t:'E se você sair do emprego?',d:'O Rumo estima o que você recebe na saída (rescisão, FGTS, seguro-desemprego) e quantos meses aguenta com as contas de hoje.',a:'Ver a simulação',act:'saidaabrir'},
   {id:'resumo',cond:()=>{const cm=ymOf(hojeS());return Number(hojeS().slice(8))>=20&&S.lanc.filter(l=>l.data.slice(0,7)===cm).length>=5;},t:'Seu mês em uma página',d:'O resumo junta o que entrou, saiu e foi guardado, pronto para mandar no WhatsApp ou salvar em PDF.',a:'Ver o resumo',act:'rel'}];
 function descoberta(){if(S.exemplo)return '';const vis=S.vistos||[];const d=DESC.find(x=>!vis.includes(x.id)&&x.cond());if(!d)return '';
   return `<div class="card desc"><button type="button" class="x dx" data-a="descok" data-v="${d.id}" aria-label="Dispensar">×</button><span class="okick">Novo para você</span><h2>${d.t}</h2><p class="muted">${d.d}</p>${d.a?`<button type="button" class="btn sm" data-a="${d.act||'ir'}" data-v="${d.v||''}" data-desc="${d.id}">${d.a}</button>`:''}</div>`;}
@@ -1285,7 +1285,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.75';
+const VERSAO='1.76';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
