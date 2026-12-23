@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZNoB6VEAT2XyOFDMKu/lz6Yb32c53qHFVIQyF2+DP/M='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3syklpFrIG1a6CNMWfn8Fte6qQtNpQQJSIIChsX+SNk='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -205,6 +205,8 @@ nav{view-transition-name:nav;background:var(--glass);-webkit-backdrop-filter:blu
 .vzsp{width:18px;height:18px;margin-left:8px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--pink);animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* v1.71: análise automática da foto */
+.fotoan{margin-top:14px}.fotoan:empty{display:none}.fotoesp{display:flex;align-items:center;gap:10px;color:var(--soft);padding:12px 0}.fotoan .resp{font-size:15px}
 /* v1.66: foto no Posso? */
 .fotobt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border:1px solid rgba(205,185,255,.35)}
 .fotobt>span:last-child{display:flex;flex-direction:column;gap:2px}.fotobt .muted{font-size:14px}
@@ -1248,7 +1250,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.70';
+const VERSAO='1.71';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2119,8 +2121,24 @@ function fotoMostrar(o){const mini=fotoMini?`<img class="fotom" src="${fotoMini}
     :o.med?`<div class="fotop"><span class="muted">Mercado Livre agora (novos)</span><b class="num">${brl(o.med)}</b><span class="muted">metade dos ${o.n} anúncios fica entre ${brl0(o.min)} e ${brl0(o.max)}</span></div>`
     :`<div class="fotop"><span class="muted">Não achei o preço na internet agora.</span><label for="fotov" style="margin:6px 0 4px">Quanto custa? (veja nos links)</label><div class="money"><span>R$</span><input id="fotov" inputmode="decimal" data-money placeholder="0,00" autocomplete="off"></div></div>`;
   abrir(`${mini}<span class="okick">${cert}</span><h2 style="margin:4px 0 10px">${esc(o.nome)}</h2>${preco}
-  <p class="muted" style="margin:10px 0 4px;font-size:14px">Ver preços agora:</p><div class="chips"><a class="chip" href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener noreferrer">Google Shopping</a><a class="chip" href="https://lista.mercadolivre.com.br/${q}" target="_blank" rel="noopener noreferrer">Mercado Livre</a>${o.tipo==='carro'||o.tipo==='moto'?`<a class="chip" href="https://veiculos.fipe.org.br/" target="_blank" rel="noopener noreferrer">FIPE</a>`:''}</div>
-  <div class="cact" style="margin-top:14px">${iaEndereco()?'<button type="button" class="btn" data-a="fotoanalise">Analisar se posso comprar</button>':''}<button type="button" class="btn ghost" data-a="fotosim">Só simular no Posso?</button><button type="button" class="btn ghost" data-a="fotonao">Não é este</button></div>`);}
+  <p class="muted" style="margin:10px 0 4px;font-size:14px">Ver preços agora:</p><div class="chips">${fotoLojas(o).map(([n,u])=>`<a class="chip" href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div>
+  <div id="fotoan" class="fotoan" aria-live="polite">${iaEndereco()?'<div class="fotoesp"><span class="vzsp" aria-hidden="true"></span> Analisando com os seus números…</div>':''}</div>
+  <div class="cact" style="margin-top:14px">${iaEndereco()&&!fotoValor(o)?'<button type="button" class="btn" data-a="fotoanalise">Analisar com esse valor</button>':''}<button type="button" class="btn ghost" data-a="fotosim">Simular no Posso?</button><button type="button" class="btn ghost" data-a="fotonao">Não é este</button></div>`);
+  if(iaEndereco())fotoAuto(o);}
+// Lojas para ver o preço: eletro e produtos (ML, Magalu, Amazon, Casas Bahia); carro e moto (OLX, Webmotors, iCarros, FIPE).
+function fotoLojas(o){const q=encodeURIComponent(o.busca||o.nome),g=s=>`https://www.google.com/search?q=${encodeURIComponent('site:'+s+' ')}${q}`;
+  if(o.tipo==='carro'||o.tipo==='moto')return [['OLX',`https://www.olx.com.br/autos-e-pecas?q=${q}`],['Webmotors',g('webmotors.com.br')],['iCarros',g('icarros.com.br')],['FIPE','https://veiculos.fipe.org.br/']];
+  return [['Mercado Livre',`https://lista.mercadolivre.com.br/${q}`],['Magalu',`https://www.magazineluiza.com.br/busca/${q}/`],['Amazon',`https://www.amazon.com.br/s?k=${q}`],['Casas Bahia',g('casasbahia.com.br')]];}
+// Logo depois da foto, a assistente já diz se dá para comprar, com os seus números (sem precisar tocar em nada).
+let FOTO_RES=null;
+async function fotoAuto(o,valorDig){const alvo=$('fotoan');if(!alvo)return;const v=fotoValor(o)||valorDig||0;
+  alvo.innerHTML='<div class="fotoesp"><span class="vzsp" aria-hidden="true"></span> Analisando com os seus números…</div>';
+  const q=v?fotoPergunta(o,v):`Fotografei ${o.nome}, mas não achei o preço. Me fala as características que costuma ter e o que eu preciso saber antes de comprar, com base nas minhas finanças. Não estime o preço: me pergunte.`;
+  ANALISE_PROX=true;let r;try{r=await iaEntender(q,{aba:'comprar'});}catch(_){r={erro:'falhou'};}
+  const a2=$('fotoan');if(!a2||FOTO!==o)return;
+  if(!r||r.erro||r.acao!=='pergunta'||!r.pergunta||!r.pergunta.txt){a2.innerHTML='<p class="muted">Não consegui analisar agora. Toque em "Simular no Posso?" para ver se cabe.</p>';return;}
+  FOTO_RES={q,r};const m=r.mentor;
+  a2.innerHTML=`<span class="okick">Para você</span><div class="resp">${esc(r.pergunta.txt).replace(/\n+/g,'<br>')}</div>${m&&m.fontes&&m.fontes.length?`<p class="muted fontes" style="font-size:13px">Fontes: ${m.fontes.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo)}</a>`).join(' · ')}</p>`:''}<button type="button" class="btn sm" data-a="fotoconv" style="margin-top:10px">Conversar sobre isso</button>`;}
 // A foto vira conversa com a assistente: relatório com seus números (pagar à vista, parcelar, financiar, manter, objetivos).
 function fotoPergunta(o,valor){const carro=o.tipo==='carro'||o.tipo==='moto';
   return `Fotografei ${o.nome}${valor?`, que custa ${rTxt(valor)} (${fotoFonte(o)||'valor que eu digitei'})`:''}${o.fipe&&o.fipe.ano?`, ano ${o.fipe.ano}`:''}. Posso comprar? Me dá uma análise e um planejamento: se cabe hoje, a melhor forma de pagar (à vista, parcelado${carro?', financiado':''} ou juntar antes), quanto afeta meus meses e objetivos${carro?', os custos de manter (IPVA, seguro, combustível, manutenção) e a reserva para manter o carro':''}.`;}
@@ -2816,8 +2834,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(['dicaia','mfazer','mlembra','olho','folga0','folgasug','novoobj','irajuste','catinfo','catstodas','ulttodos','podeinfo','preadd','anoia'].includes(a))usoMais('bt',a);
   if(a==='usoenviar'){const t=usoTexto();if(navigator.share)navigator.share({text:t}).catch(()=>{});else{const mostra=()=>abrir(`<h2>Uso do app</h2><textarea style="width:100%;min-height:200px" readonly>${esc(t)}</textarea><button class="btn ghost" data-a="fechar" style="width:100%;margin-top:10px">Fechar</button>`);try{navigator.clipboard.writeText(t).then(()=>toast('Copiado. Cole na conversa com o Nathan.')).catch(mostra);}catch(_){mostra();}}return;}
   if(a==='foto'){fechar();fotoEscolher();return;}
-  if(a==='fotoanalise'){const o=FOTO;if(!o)return;const dig=num($('fotov')?.value||'');const v=fotoValor(o)||dig;if(!v){$('fotov')?.focus();toast('Digite quanto custa para eu analisar');return;}if(!fotoValor(o))o.etq=0;
-    const q=fotoPergunta(o,v);fechar();sheetLancar();const t=$('lt');if(t){t.value=q;ltAltura&&ltAltura();ANALISE_PROX=true;rodarIA(q,'enter');}return;}
+  if(a==='fotoanalise'){const o=FOTO;if(!o)return;const dig=num($('fotov')?.value||'');if(!dig){$('fotov')?.focus();toast('Digite quanto custa para eu analisar');return;}fotoAuto(o,dig);return;}
+  if(a==='fotoconv'){const fr=FOTO_RES;if(!fr)return;fechar();sheetLancar();CHAT=[{de:'eu',t:fr.q},{de:'rumo',t:fr.r.pergunta.txt}];const t=$('lt');if(t)t.value='';$('iaintro')?.classList.add('hide');mostrarAcao(fr.r,true);setTimeout(()=>$('lt')?.focus(),100);return;}
   if(a==='fotosim'){const o=FOTO;const dig=num($('fotov')?.value||'');fechar();if(o&&!fotoValor(o)&&dig){fotoParaPosso(o.nome,dig,o.tipo==='carro'||o.tipo==='moto');return;}if(o)fotoParaPosso(o.nome,fotoValor(o),o.tipo==='carro'||o.tipo==='moto');return;}
   if(a==='fotonao'){fechar();fotoParaPosso('',0,false);setTimeout(()=>$('cn')?.focus(),150);return;}
   if(a==='olho'){S.oculto=!S.oculto;save();render();return;}
