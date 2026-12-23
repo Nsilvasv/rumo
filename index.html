@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3syklpFrIG1a6CNMWfn8Fte6qQtNpQQJSIIChsX+SNk='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QY0hKvd411XyLkgr2NRkoq32U9b4ieXFKPS/bsqfDio='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -223,7 +223,8 @@ details.aj>summary h2{margin:0;flex:1;min-width:0;font-size:18px}
 details.aj .ajr{color:var(--soft);font-size:14px;text-align:right;white-space:nowrap}
 details.aj .ajs{color:var(--sky);font-size:22px;line-height:1;transition:transform .25s var(--ease,ease-out)}
 details.aj[open] .ajs{transform:rotate(90deg)}
-details.aj.novo[open] .ajs{transform:rotate(45deg)}
+details.aj.novo[open] .ajs,details.aj.manual[open] .ajs{transform:rotate(45deg)}
+details.aj.manual{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
 details.aj[open]>.ajb{animation:abre .32s var(--ease,ease-out) both;margin-top:12px}
 @keyframes abre{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 details.aj{margin:10px 0;padding:14px 16px}
@@ -1250,7 +1251,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.71';
+const VERSAO='1.72';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -1294,6 +1295,7 @@ const diasOpt=(sel)=>`<option value="">Escolha</option>${[...Array(31)].map((_,n
 const ONB=[
   {id:'obj',t:'Qual é o seu objetivo?',d:'Comece pelo que você quer conquistar. É ele que dá sentido a cada gasto: o Rumo mostra quanto cada compra adianta ou atrasa esse objetivo.',ex:'quero juntar 5 mil para viajar em 2 anos',
    h:()=>`${onbLista.length?`<div class="onbl"><label>Seus objetivos, na ordem de prioridade</label>${onbLista.map((o,j)=>`<div class="row"><span class="onbn num">${j+1}</span><div class="grow">${esc(o.nome)}<div class="muted">${brl0(o.valor)} em ${przTxt(o.meses)}${num(o.guardado)>0?` · ${brl0(o.guardado)} já guardado`:''}</div></div>${j>0?`<button type="button" class="pbt" data-a="onbsobe" data-v="${j}" aria-label="Subir ${esc(o.nome)}">↑</button>`:''}<button type="button" class="x" data-a="onbtira" data-v="${j}" aria-label="Tirar ${esc(o.nome)}">×</button></div>`).join('')}</div><label style="margin-top:14px">Mais um? Comece por um modelo</label>`:'<label style="margin-top:4px">Comece por um modelo</label>'}<div class="chips">${TPL().filter(t=>['res','div','via','cel'].includes(t.id)).map(t=>{const ja=onbLista.some(o=>o.tpl===t.id);return `<button type="button" class="chip${onbObj.tpl===t.id||ja?' on':''}" data-a="onbtpl" data-v="${t.id}" ${ja?'disabled aria-disabled="true"':''}>${ja?'✓ ':''}${esc(t.nome)}</button>`;}).join('')}</div>
+   <details class="aj manual" id="onbman"${onbObj.nome||onbObj.valor||ajAberto('onbman')?' open':''}><summary><h2>Adicionar manualmente</h2><span class="ajs" aria-hidden="true">+</span></summary><div class="ajb">
    ${onbObj.nome||onbObj.valor?'<button type="button" class="lnk" data-a="onblimpaobj" style="padding-top:0">Limpar e começar outro ›</button>':''}
    <div class="fld"><label for="obn">Nome</label><input id="obn" maxlength="40" value="${esc(onbObj.nome||'')}" placeholder="Ex.: Viagem para o Chile" autocomplete="off"><p class="err"></p></div>
    <div class="fld"><label for="obv">Quanto precisa</label><div class="money"><span>R$</span><input id="obv" data-money inputmode="numeric" value="${onbObj.valor?fmtMoney(onbObj.valor):''}" placeholder="Ex.: 5.000,00"></div><p class="err"></p>${onbObj.modelo&&onbObj.dica?`<p class="muted" style="font-size:13px;margin:-2px 0 0">${esc(onbObj.dica)}</p>`:''}</div>
@@ -1301,7 +1303,7 @@ const ONB=[
    ${przCtl('obm',onbObj.meses||12,'Em quanto tempo')}
    <p class="muted" id="obprev" style="font-size:14px">${onbPrev()}</p>
    <button type="button" class="btn sm ghost" data-a="onbmais" style="margin-top:4px">+ Adicionar e escolher outro</button>
-   <p class="muted" style="font-size:13px">Pode ter mais de um objetivo. O primeiro da lista é o que o Rumo prioriza.</p>`},
+   <p class="muted" style="font-size:13px">Pode ter mais de um objetivo. O primeiro da lista é o que o Rumo prioriza.</p></div></details>`},
   {id:'rendas',t:'De onde vem o seu dinheiro?',d:'Salário, estágio, bico, pensão. Cada renda com o dia em que cai e quantas horas você trabalha nela.',ex:'ganho 1.800 no estágio de 6 horas, todo dia 5',
    h:()=>lista('rendas'),ok:()=>S.rendas.length?'':'Cadastre pelo menos uma renda para o Rumo calcular.'},
   {id:'fixas',t:'Quais contas chegam todo mês?',d:'Aluguel, internet, celular, empréstimos. Só o que você lembra agora: dá para completar depois em Ajustes.',ex:'aluguel 800 dia 10 e internet 100 dia 15',
