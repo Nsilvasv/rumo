@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tcMccb/4YhzGqvdajE6GnqUzpa+P6/7Qyb/EHBUZ86k='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IZiKChamtrJK+BUQS3V4LC1EPQatuBU9ozqH5/JWMdA='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -657,6 +657,7 @@ function sanear(d,deBackup){const b=blank(),o={};if(!d||typeof d!=='object'||Arr
   for(const k of ['marcas','faturas'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
   if(o.naoCaiu!==undefined){const n={};if(o.naoCaiu&&typeof o.naoCaiu==='object'&&!Array.isArray(o.naoCaiu))for(const m of Object.keys(o.naoCaiu))if(RE_M.test(m)&&o.naoCaiu[m]&&typeof o.naoCaiu[m]==='object'){n[m]={};for(const k of Object.keys(o.naoCaiu[m]).slice(0,60))if(/^r:[\w:-]+$/.test(k))n[m][k]=1;}o.naoCaiu=n;}
   if(o.saldoConf!==undefined&&!Number.isFinite(Number(o.saldoConf)))delete o.saldoConf;
+  if(o.usoDesde!==undefined&&!RE_D.test(String(o.usoDesde)))delete o.usoDesde;
   o.faturas=Object.fromEntries(Object.entries(o.faturas).filter(([m,v])=>RE_M.test(m)&&Number.isFinite(Number(v))));
   if(!o.vr||typeof o.vr!=='object')o.vr=b.vr;
   for(const k of ['saldo','folga'])if(!Number.isFinite(Number(o[k])))o[k]=b[k];
@@ -733,6 +734,7 @@ function diaUtilN(m,n){let c=0;const dm=diasNoMes(m);for(let d=1;d<=dm;d++){cons
 const rendaVaria=r=>['bico','autonomo','mei'].includes(r.vinc);
 const diaRenda=(r,x,m)=>{const d=Math.min(Number(x.dia)||1,diasNoMes(m));return r.util&&x.k==='r:'+r.id?diaUtilN(m,Math.min(Number(x.dia)||5,22)):d;};
 function saldoHoje(){return saldoAtual(S);} // para os testes e o console
+function rumoT(){return {get S(){return S},saldoAtual,pend,projecao,fatura,lancar,render,save,hojeS,ymOf,sheetAteHoje};} // ponte para os testes de cenário
 function autoRendas(){if(S.exemplo)return;const t=hojeS(),m=ymOf(t),dia=Number(t.slice(8));let mud=false;
   for(const r of S.rendas){if(rendaVaria(r))continue;for(const x of partes(r)){if(!(x.valor>0)||diaRenda(r,x,m)>dia||marc(S,m,x.k)||S.naoCaiu?.[m]?.[x.k])continue;
     marcarEm(x.k,x.valor,'entrada',r.nome,m+'-'+String(diaRenda(r,x,m)).padStart(2,'0'));const l=S.lanc[S.lanc.length-1];if(l&&S.marcas[m][x.k]===l.id)l.auto=1;mud=true;}}
@@ -747,6 +749,7 @@ function projecao(st){
     for(const f of st.fixas){if(!fixaAtiva(f,m))continue;if(i===0&&marc(st,m,'f:'+f.id))continue;fix+=fixaVal(f,m);}
     for(const e of eventosVinc(st,m)){if(i===0&&marc(st,m,e.key))continue;if(e.tipo==='entrada')ent+=e.valor;else fix+=e.valor;}
     for(const x of (st.anuais||[])){if(!anualEm(x,m))continue;if(i===0&&marc(st,m,'a:'+x.id))continue;fix+=anualV(x,m);}
+    if(i===0)for(const x of atrasadas(st,m))fix+=x.valor;
     const fat=(i===0&&marc(st,m,'fat'))?0:fatura(st,m);
     for(const c of catsCaixa(st))va+=i===0?Math.max(num(c.teto)-gastoCat(st,c.id,m),0):num(c.teto);
     const c2=x=>{const y=Math.round(x*100)/100;return Number.isFinite(y)?y:x;};ent=c2(ent);fix=c2(fix);va=c2(va);const fatC=c2(fat),delta=c2(ent-fix-fatC-va);saldo=c2(saldo+delta);out.push({m,ent,fix,fat:fatC,va,delta,fim:saldo});}
@@ -857,7 +860,7 @@ function fatAberta(){return mesFatura(hojeS());}
 // A aba Faturas passa a mostrar só a aberta (janeiro). "Ainda não paguei" desfaz para este mês.
 function fatVencida(){const cm=ymOf(hojeS());return !!(S.diaFechamento&&!S.semCartao&&fatAberta()>cm&&Number(hojeS().slice(8))>(Number(S.diaFatura)||10));}
 function fatAuto(){const cm=ymOf(hojeS());if(!fatVencida()||S.fatNaoPaga===cm||marc(S,cm,'fat'))return;const v=fatura(S,cm);if(!(v>0))return;
-  marcarEm('fat',v,'gasto','Fatura do cartão',`${cm}-${String(Math.min(28,Number(S.diaFatura)||10)).padStart(2,'0')}`,1);const id=S.marcas[cm]&&S.marcas[cm].fat,l=S.lanc.find(x=>x.id===id);if(l)l.auto=1;save();}
+  marcarEm('fat',v,'gasto','Fatura do cartão',`${cm}-${String(Math.min(28,Number(S.diaFatura)||10)).padStart(2,'0')}`);const id=S.marcas[cm]&&S.marcas[cm].fat,l=S.lanc.find(x=>x.id===id);if(l)l.auto=1;save();}
 function fatInfo(m){const v=S.diaFatura||10,f=S.diaFechamento;const vm=m,fm=f&&v>f?m:addM(m,-1);return {vence:`${String(v).padStart(2,'0')}/${vm.slice(5)}`,fecha:f?`${String(f).padStart(2,'0')}/${fm.slice(5)}`:''};}
 const mDiffD=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
 function impHtml(){const I=IMP,sel=I.itens.filter(x=>x.ok),tot=sel.reduce((a,x)=>a+(x.tipo==='gasto'?x.valor:0),0),cm=ymOf(hojeS());
@@ -1001,7 +1004,25 @@ function sheetAteHoje(){const L=ateHojeItens();if(!L.length||S.exemplo){S.saldoC
   abrir(`<h2 style="margin:0 0 4px">Até hoje, o que já foi?</h2><p class="muted" style="margin:0 0 10px">Você disse que tem <b>${brl(S.saldo)}</b> na conta agora. Marque o que já foi pago ou recebido antes disso: já está dentro desse saldo, então o app não desconta de novo. O que ficar sem marcar continua em “falta pagar”.</p>
   <div class="impl">${L.map(x=>`<label class="impr"><input type="checkbox" class="ahc" data-ck="${esc(x.key)}"><div class="impd"><b>${esc(x.nome)}</b><span>dia ${x.dia} · ${x.tipo==='entrada'?'entrada':'saída'}</span></div><div class="impv ${x.tipo==='entrada'?'pos':''}">${x.tipo==='entrada'?'+':''}${brl(x.valor)}</div></label>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="ahok" style="flex:1">Salvar</button><button class="btn ghost" data-a="ahnada">Nada foi ainda</button></div>`);return true;}
-function ahSalvar(ks){const t=hojeS(),cm=ymOf(t);const P=pend(cm);for(const k of ks){const x=P.find(y=>y.key===k);if(x&&!x.feito)marcarEm(x.key,x.valor,x.tipo,x.nome,cm+'-'+String(x.dia).padStart(2,'0'),true);}S.saldoConf=S.saldoTs;save();}
+function ahSalvar(ks){const t=hojeS(),cm=ymOf(t);const P=pend(cm);for(const k of ks){const x=P.find(y=>y.key===k);if(x&&!x.feito)marcarEm(x.orig||x.key,x.valor,x.tipo,x.nome,(x.atraso?x.mes:cm)+'-'+String(Math.max(1,Number(x.dia0||x.dia)||1)).padStart(2,'0'),true);}S.saldoConf=S.saldoTs;save();}
+// v1.77: marcar com o valor de verdade (bico, luz, água variam) e sem descontar duas vezes.
+const VARIA_CONTA=/\b(luz|energia|agua|gas|condominio)\b/;
+const precisaValor=it=>it.varia||(it.tipo==='gasto'&&/^(f:|p:f:)/.test(it.key)&&VARIA_CONTA.test(norm(it.nome)));
+function precisaQuando(it){if(!(it.tipo!=='entrada'||it.varia)||!S.saldoTs||S.saldoConf===S.saldoTs)return 0;if(it.atraso)return -1;
+  const cm=ymOf(hojeS()),sd=S.saldoData||'',sdDia=ymOf(sd||'0000-00-00')===cm?Number(sd.slice(8)):0;return sdDia&&Number(it.dia)<sdDia?sdDia:0;}
+function marcarFluxo(k,valor){const cm=ymOf(hojeS());const it=pend(cm).find(x=>x.key===k);if(!it)return;
+  if(it.feito){marcar(it.key,it.valor,it.tipo,it.nome);render();return;}
+  if(valor==null&&precisaValor(it)){abrir(`<h2 style="margin:0 0 6px">${it.tipo==='entrada'?`Quanto entrou de ${esc(it.nome)}?`:`Quanto veio ${esc(it.nome)}?`}</h2><p class="muted" style="margin:0 0 10px">Esse valor muda de um mês para o outro. Coloque o que ${it.tipo==='entrada'?'caiu na conta':'você pagou'} de verdade, para o saldo bater com o banco.</p><div class="money"><span>R$</span><input id="mval" data-money inputmode="numeric" value="${fmtMoney(it.valor)}"></div><p class="err"></p><button class="btn" data-a="mvalok" data-k="${esc(it.key)}" style="width:100%;margin-top:12px">Salvar</button>`);setTimeout(()=>{const e=$('mval');if(e){e.focus();e.select&&e.select();}},60);return;}
+  const v=valor==null?it.valor:valor,q=precisaQuando(it);
+  if(q){const ate=q<0?`Você informou o saldo em ${S.saldoData.slice(8)}/${S.saldoData.slice(5,7)}`:`Você informou o saldo da conta no dia ${q}`,dq=q<0?`${S.saldoData.slice(8)}/${S.saldoData.slice(5,7)}`:`dia ${q}`;
+    abrir(`<h2 style="margin:0 0 6px">${esc(it.nome)}: quando ${it.tipo==='entrada'?'entrou':'foi paga'}?</h2><p class="muted" style="margin:0 0 12px">${ate}. Se ${it.tipo==='entrada'?'entrou':'pagou'} antes disso, o valor já está nesse saldo e o app não ${it.tipo==='entrada'?'soma':'desconta'} de novo.</p><div style="display:grid;gap:8px"><button class="btn" data-a="mquando" data-q="antes" data-k="${esc(it.key)}" data-v="${v}">Antes do ${dq} (já está no saldo)</button><button class="btn ghost" data-a="mquando" data-q="depois" data-k="${esc(it.key)}" data-v="${v}">Depois (${it.tipo==='entrada'?'somar':'descontar'} agora)</button></div>`);return;}
+  marcarFim(k,v,'depois');}
+function marcarFim(k,v,q){const cm=ymOf(hojeS());const it=pend(cm).find(x=>x.key===k);if(!it||it.feito)return;if(v==null)v=it.valor;
+  if(q==='antes'){const m=it.atraso?it.mes:cm;marcarEm(it.orig||it.key,v,it.tipo,it.nome,m+'-'+String(Math.max(1,Number(it.dia0||it.dia)||1)).padStart(2,'0'),true);save();}
+  else if(it.atraso){const l=lancar({tipo:it.tipo,valor:v,cat:'_rec',pag:'conta',desc:it.nome});S.marcas[it.mes]=S.marcas[it.mes]||{};S.marcas[it.mes][it.orig]=l.id;save();}
+  else marcar(it.key,v,it.tipo,it.nome);
+  render();const el=[...document.querySelectorAll('[data-a="marcar"]')].find(x=>x.dataset.k===it.key);if(el)el.classList.add('just');
+  if(it.tipo==='entrada')divisao({...it,valor:v});}
 function confHtml(L,fim){return `<h2 style="margin:0 0 4px">Confira o mês</h2><p class="muted" style="margin:0 0 10px">Estas contas e rendas eram até o dia ${Number(fim.slice(8))}, mas não achei no extrato. Marque o que já foi pago ou recebido, para o saldo e a previsão baterem.</p>
   <div class="impl">${L.map((it,i)=>`<label class="impr"><input type="checkbox" class="confc" data-v="${i}" data-ck="${esc(it.key)}"><div class="impd"><b>${esc(it.nome)}</b><span>dia ${it.dia} · ${it.tipo==='entrada'?'entrada':'saída'}</span></div><div class="impv ${it.tipo==='entrada'?'pos':''}">${it.tipo==='entrada'?'+':''}${brl(it.valor)}</div></label>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="confok" style="flex:1">Salvar</button><button class="btn ghost" data-a="fechar">Depois</button></div>`;}
@@ -1285,7 +1306,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.76';
+const VERSAO='1.77';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -1297,7 +1318,7 @@ function render(){if(recO){recO.cancelar();recO=null;}try{render0();}catch(err){
   <p class="muted">Seus dados continuam guardados. Exporte um backup e me avise. Se o problema começou depois de importar um arquivo, você pode desfazer.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar backup</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer importação</button>':'';}catch(e){return '';}})()}<button class="btn sm ghost" data-t="inicio">Voltar ao Início</button></div>
   <p class="muted" style="font-size:12px;margin-top:10px">${esc(String(err&&err.message||err)).slice(0,120)}</p></div>`;}}
-function render0(){const t=hojeS();if(S.setup){fatAuto();autoRendas();}vozChecar();$('hoje').textContent=`${Number(t.slice(8))} de ${mLong(ymOf(t))}`;
+function render0(){const t=hojeS();if(S.setup){if(!S.usoDesde&&!S.exemplo){S.usoDesde=t;save();}fatAuto();autoRendas();}vozChecar();$('hoje').textContent=`${Number(t.slice(8))} de ${mLong(ymOf(t))}`;
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===aba));
   {const ia=!!iaEndereco(),f=$('fab');f.style.display=S.setup?'':'none';setTimeout(obsAsk,0);const q=ia?'ia':'mais';if(f.dataset.q!==q){f.dataset.q=q;f.innerHTML=ia?SPARK:'+';f.setAttribute('aria-label',ia?'Perguntar ou pedir ao Rumo':'Lançar gasto ou entrada');}}$('nav').style.display=S.setup?'':'none';
   $('v').innerHTML=!S.setup&&!config?vBoas():!S.setup?vOnb():({inicio:vInicio,faturas:vFaturas,comprar:vComprar,metas:vMetas,ajustes:vAjustes})[aba]();
@@ -1635,12 +1656,16 @@ function impCarimbo(cm){const im=S.lanc.filter(l=>l.imp&&l.data);if(!im.length)r
 function catsLista(cm){const dia=Number(hojeS().slice(8));return S.cats.map(c=>{const g=gastoCat(S,c.id,cm),p=c.teto?g/c.teto:0;return `<div class="catl" role="button" tabindex="0" data-a="catinfo" data-v="${esc(c.id)}" style="--c:${catV(c.id)[0]};cursor:pointer">${catIco(c.id,38)}<div class="grow"><div style="display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap"><span style="min-width:0;overflow-wrap:anywhere">${esc(c.nome)}${c.vr&&S.vr.ativo?' <span class="pill">VR</span>':''}</span><span class="num muted">${brl0(g)} / ${brl0(c.teto)}</span></div>${c.vr&&S.vr.ativo?`<div class="muted" style="font-size:13px">VR disponível: ${brl(vrResta(S,cm))}</div>`:''}<div class="bar rit"><i class="${p>1?'x':p>=.7?'w':''}" style="width:${Math.min(p,1)*100}%"></i><u style="left:${dia/diasNoMes(cm)*100}%" title="hoje"></u></div></div></div>`;}).join('');}
 function catsTodasHtml(){const cm=ymOf(hojeS());return `<h2 class="hq">Categorias e limites<button type="button" class="q" data-a="ajuda" aria-label="Como ler as categorias">?</button></h2><p class="muted" style="margin-top:0">Quanto você gastou em ${mLong(cm)} em cada categoria e o limite de cada uma. Toque para ver os gastos.</p>${catsLista(cm)}<div style="margin-top:12px"><button type="button" class="btn sm ghost" data-a="fechar">Fechar</button></div>`;}
 const nomeCat=id=>id==='_rec'?'Conta do mês':id==='_res'?'Guardado em objetivo':!id?'Entrada':(S.cats.find(c=>c.id===id)||{nome:'Sem categoria'}).nome;
-function pend(m){const it=[];for(const r of S.rendas){const ps=partes(r);ps.forEach((x,j)=>it.push({key:x.k,nome:ps.length>1?`${r.nome} (${j+1}ª parte)`:r.nome,valor:x.valor,dia:diaRenda(r,x,m),tipo:'entrada',varia:rendaVaria(r)}));}
+function pendDe(S,m){const it=[];for(const r of S.rendas){const ps=partes(r);ps.forEach((x,j)=>it.push({key:x.k,nome:ps.length>1?`${r.nome} (${j+1}ª parte)`:r.nome,valor:x.valor,dia:diaRenda(r,x,m),tipo:'entrada',varia:rendaVaria(r)}));}
   for(const f of S.fixas)if(fixaAtiva(f,m))it.push({key:'f:'+f.id,nome:f.nome,valor:fixaVal(f,m),dia:f.dia,tipo:'gasto'});
   for(const e of eventosVinc(S,m))it.push({...e});
   for(const x of (S.anuais||[]))if(anualEm(x,m))it.push({key:'a:'+x.id,nome:(x.n||1)>1?`${x.nome} (${anualK(x,m)+1}/${x.n})`:x.nome,valor:anualV(x,m),dia:x.dia||10,tipo:'gasto'});
   const fa=fatura(S,m);if(fa>0)it.push({key:'fat',nome:'Fatura do cartão',valor:fa,dia:S.diaFatura||10,tipo:'gasto'});
-  return it.map(x=>Object.assign(x,{feito:!!marc(S,m,x.key)})).sort((a,b)=>a.dia-b.dia);}
+  return it.map(x=>{const id=marc(S,m,x.key);const o=Object.assign(x,{feito:!!id});if(typeof id==='string'){const l=S.lanc.find(y=>y.id===id);if(l)o.valor=l.valor;}return o;}).sort((a,b)=>a.dia-b.dia);}
+// Conta do mês passado que ficou sem pagar não some na virada: aparece como atrasada (só desde que a pessoa usa o app).
+function atrasadas(st,cm){const pm=addM(cm,-1),desde=st.usoDesde||'9999';return pendDe(st,pm).filter(x=>!x.feito&&x.tipo==='gasto'&&x.key!=='fat'&&`${pm}-${String(x.dia).padStart(2,'0')}`>=desde)
+  .map(x=>({...x,key:'p:'+x.key,orig:x.key,mes:pm,dia0:x.dia,dia:0,atraso:true,nome:`${x.nome} de ${MES[Number(pm.slice(5))-1]}`}));}
+function pend(m){const it=pendDe(S,m);return m===ymOf(hojeS())?[...atrasadas(S,m).map(x=>Object.assign(x,{feito:false})),...it]:it;}
 
 let fatMais=0;
 const ult0=()=>{const cm=ymOf(hojeS());let u=0;for(const [m,v] of Object.entries(S.faturas))if(num(v)>0&&m>=cm)u=Math.max(u,mDiff(cm,m));for(const p of S.parcelas){const e=mDiff(cm,addM(p.inicio,p.n-1));if(e>=0)u=Math.max(u,e);}return u;};
@@ -2808,12 +2833,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='importar'){$('file').click();return;}
   if(a==='ahok'){ahSalvar([...document.querySelectorAll('.ahc:checked')].map(x=>x.dataset.ck));fechar();render();toast('Pronto: o saldo e a previsão batem com o que você marcou');return;}
   if(a==='ahnada'){S.saldoConf=S.saldoTs;save();fechar();render();return;}
-  if(a==='mquando'){const it=pend(ymOf(hojeS())).find(x=>x.key===b.dataset.k);fechar();if(!it||it.feito)return;if(b.dataset.q==='antes'){ahSalvar([it.key]);S.saldoConf=undefined;delete S.saldoConf;save();}else marcar(it.key,it.valor,it.tipo,it.nome);render();return;}
-  if(a==='marcar'){const cm=ymOf(hojeS());const it=pend(cm).find(x=>x.key===b.dataset.k);if(!it)return;const antes=it.feito;
-    // Conta com dia antes do saldo informado: pergunta se já estava paga quando a pessoa disse o saldo (senão desconta duas vezes).
-    const sd=S.saldoData||'',sdDia=ymOf(sd||'0000-00-00')===cm?Number(sd.slice(8)):0;
-    if(!antes&&S.saldoTs&&S.saldoConf!==S.saldoTs&&sdDia&&Number(it.dia)<sdDia&&(it.tipo!=='entrada'||it.varia)){abrir(`<h2 style="margin:0 0 6px">${esc(it.nome)}: quando ${it.tipo==='entrada'?'entrou':'foi paga'}?</h2><p class="muted" style="margin:0 0 12px">Você informou o saldo da conta no dia ${sdDia}. Se ${it.tipo==='entrada'?'entrou':'pagou'} antes disso, o valor já está nesse saldo e o app não ${it.tipo==='entrada'?'soma':'desconta'} de novo.</p><div style="display:grid;gap:8px"><button class="btn" data-a="mquando" data-q="antes" data-k="${esc(it.key)}">Antes do dia ${sdDia} (já está no saldo)</button><button class="btn ghost" data-a="mquando" data-q="depois" data-k="${esc(it.key)}">Depois (${it.tipo==='entrada'?'somar':'descontar'} agora)</button></div>`);return;}marcar(it.key,it.valor,it.tipo,it.nome);render();if(!antes){const el=[...document.querySelectorAll('[data-a="marcar"]')].find(x=>x.dataset.k===it.key);if(el)el.classList.add('just');}
-    if(!antes&&it.tipo==='entrada')divisao(it);return;}
+  if(a==='mquando'){const k=b.dataset.k,v=b.dataset.v!=null&&b.dataset.v!==''?Number(b.dataset.v):null;fechar();marcarFim(k,v,b.dataset.q);return;}
+  if(a==='mvalok'){const v=num($('mval').value);if(!(v>0)){$('mval').classList.add('bad');$('mval').focus();return;}const k=b.dataset.k;fechar();marcarFluxo(k,v);return;}
+  if(a==='marcar'){marcarFluxo(b.dataset.k,null);return;}
   if(a==='apagar'){apagar(id);render();return;}
   if(a==='delpar'){S.parcelas=S.parcelas.filter(p=>p.id!==id);S.lanc.forEach(l=>{if(l.parcela===id)delete l.parcela;});save();render();return;}
   if(a==='fechar'){fechar();return;}
@@ -2866,7 +2888,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
     return;}
   if(a==='tpl'){const t=TPL().find(x=>x.id===b.dataset.v);$('on').value=t.nome;$('ov').value=t.valor?fmtMoney(t.valor):'';if(!t.valor)setTimeout(()=>$('ov')?.focus(),60);$('op').value=t.prazo;$('of').checked=!!t.fora;$('tpld').textContent=t.dica;
     document.querySelectorAll('[data-a="tpl"]').forEach(x=>x.classList.toggle('on',x===b));['on','ov','op'].forEach(id=>{$(id).classList.remove('bad');$(id).closest('.fld').querySelector('.err').textContent='';});prevObj();return;}
-  if(a==='praz'){$('op').value=addM(ymOf(hojeS()),+b.dataset.v);prevObj();return;}
+  if(a==='praz'){$('op').value=addM(ymOf(hojeS()),+b.dataset.v);document.querySelectorAll('[data-a="praz"]').forEach(x=>x.classList.toggle('on',x===b));prevObj();return;}
   if(a==='horiz'){S.horiz=+b.dataset.v;save();render();toast(`Mostrando ${S.horiz} meses`);return;}
   if(a==='ir'){fechar();const t=b.dataset.v;trans(()=>{aba=t;render();try{scrollTo(0,0);}catch(err){}});return;}
   if(a==='fatclr'){delete S.faturas[b.dataset.m];save();render();toast('Valor apagado');return;}
@@ -2950,7 +2972,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='mnova'){$('panel')?.classList.remove('conv');CHAT=[];const t=$('lt');$('iaacao').innerHTML='';$('micst').textContent='';if(t){t.value='';t.focus();}return;}
   if(a==='dicaia'){const q=b.dataset.v;sheetLancar();const t=$('lt');if(t){t.value=q;rodarIA(q,'enter');}return;}
   if(a==='dicafora'){S.dicaFora={[b.dataset.v]:hojeS()};save();render();return;}
-  if(a==='perfiladd'){const i=$('perfilnovo'),v=String(i&&i.value||'').replace(/[\u0000-\u001f<>`{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);if(!v)return;if(!(S.perfil||[]).some(p=>norm(p)===norm(v))){S.perfil=[...(S.perfil||[]),v].slice(-30);save();}render();setTimeout(()=>$('perfilnovo')?.focus(),30);return;}
+  if(a==='perfiladd'){const i=$('perfilnovo'),v=String(i&&i.value||'').replace(/[\u0000-\u001f<>`{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);if(!v){if(i){i.classList.add('bad');i.focus();}toast('Escreva o que o Rumo deve saber sobre você');return;}if(!(S.perfil||[]).some(p=>norm(p)===norm(v))){S.perfil=[...(S.perfil||[]),v].slice(-30);save();}render();setTimeout(()=>$('perfilnovo')?.focus(),30);return;}
   if(a==='perfildel'){const i=Number(b.dataset.i);if(Array.isArray(S.perfil)&&S.perfil[i]!==undefined){S.perfil.splice(i,1);save();render();}return;}
   if(a==='iaex'){const t=$('lt');if(!t)return;t.value=b.dataset.v;clearTimeout(iaT);rodarIA(t.value,'enter');return;}
   if(a==='iaobj'){const o=iaPend&&iaPend.objetivo;if(!o)return;fechar();aba='metas';render();
