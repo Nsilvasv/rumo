@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vjFL3A59gxfRMIF6EPpI+eENKADQEwobaiXKLVrMal8='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RUpdfhgDE/j3IhstoOcKw9AFnSST9+KsmCysjWDIGXw='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -216,6 +216,7 @@ nav{view-transition-name:nav;background:var(--glass);-webkit-backdrop-filter:blu
 #panel.conv .ltw{background:var(--card)}#panel.conv .ltw~.mic,#panel.conv #lt{}
 #panel.conv #iaacao+div{position:sticky;bottom:0;z-index:3;padding:10px 0 6px;margin-top:8px;background:linear-gradient(transparent,var(--card) 18%)}
 #panel.conv .chips[style*="margin-top:8px"],#panel.conv #iaintro,#panel.conv>label[for="lt"]{display:none}
+.pbar.muitos{gap:3px}.pbar.muitos .pv{font-size:9px}.pbar.muitos .pm{font-size:10px;line-height:1.1;text-align:center}.pdia{display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}.painel b.neg,.painel .neg{color:var(--verm)}
 /* v1.71: análise automática da foto */
 .fotoan{margin-top:14px}.fotoan:empty{display:none}.fotoesp{display:flex;align-items:center;gap:10px;color:var(--soft);padding:12px 0}.fotoan .resp{font-size:15px}
 /* v1.66: foto no Posso? */
@@ -1262,7 +1263,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.73';
+const VERSAO='1.74';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2160,18 +2161,45 @@ function fotoParaPosso(nome,valor,carro){irAba('comprar');setTimeout(()=>{const 
   if(valor)calcCompra();else v?.focus();try{$('res')?.scrollIntoView({behavior:'smooth',block:'center'});}catch(_){}},80);}
 
 // ---------- v1.73: painel junto da resposta, conforme o que a pessoa pediu (números do app, exatos) ----------
+// Período pedido na frase: "8 meses", "1 ano e meio", "2 semanas", "15 dias", "ano que vem", "mês que vem"…
+const NUMS={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,vinte:20,trinta:30};
+function periodoDe(f){const t=norm(f||'').replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|vinte|trinta)\b/g,w=>String(NUMS[w]));
+  const cm=ymOf(hojeS());let m;
+  if(/\bano que vem\b|\bproximo ano\b/.test(t))return {tipo:'meses',n:mDiff(cm,`${Number(cm.slice(0,4))+1}-12`),rot:'até o fim do ano que vem'};
+  if((m=/(\d+)\s*anos?\s*e\s*meio/.exec(t)))return {tipo:'meses',n:Math.min(36,Number(m[1])*12+6),rot:`${m[1]} ano${m[1]>1?'s':''} e meio`};
+  if(/\bano e meio\b/.test(t))return {tipo:'meses',n:18,rot:'1 ano e meio'};
+  if((m=/(\d+)\s*anos?\b/.exec(t)))return {tipo:'meses',n:Math.min(36,Number(m[1])*12),rot:`${m[1]} ano${m[1]>1?'s':''}`};
+  if(/\b(um|1) ano\b|\bdaqui a? ?um ano\b|\bum ano\b/.test(t))return {tipo:'meses',n:12,rot:'1 ano'};
+  if((m=/(\d+)\s*mes(es)?\b/.exec(t)))return {tipo:'meses',n:Math.max(1,Math.min(36,Number(m[1]))),rot:`${m[1]} mês${m[1]>1?'es':''}`.replace('mêses','meses')};
+  if(/\bmes que vem\b|\bproximo mes\b/.test(t))return {tipo:'meses',n:1,rot:'o mês que vem'};
+  if((m=/(\d+)\s*semanas?\b/.exec(t)))return {tipo:'dias',n:Math.min(62,Number(m[1])*7),rot:`${m[1]} semana${m[1]>1?'s':''}`};
+  if(/\bsemana que vem\b|\bproxima semana\b/.test(t))return {tipo:'dias',n:7,rot:'a semana que vem'};
+  if(/\bquinzena\b/.test(t))return {tipo:'dias',n:15,rot:'15 dias'};
+  if((m=/(\d+)\s*dias?\b/.exec(t)))return {tipo:'dias',n:Math.max(1,Math.min(62,Number(m[1]))),rot:`${m[1]} dia${m[1]>1?'s':''}`};
+  return null;}
+// Linha do tempo em dias: o que entra e sai até a data (contas e rendas cadastradas) e o saldo depois de cada uma.
+function periodoLinha(f){try{const per=periodoDe(f);if(!per)return '';
+  if(per.tipo==='dias'){const ld=linhaDias(per.n);return `Período pedido (${per.rot}, até ${ld.fim}): ${ld.ev.slice(0,8).map(e=>`${e.d.slice(8)}/${e.d.slice(5,7)} ${nTxt(e.nome)} ${e.v<0?'-':'+'}${rTxt(Math.abs(e.v))}`).join(', ')||'nada cadastrado cai'}; saldo previsto ${rTxt(ld.saldo)} (sem os gastos do dia a dia).\n`;}
+  const pr=projecao({...S,horiz:Math.min(37,per.n+1)});return `Previsão do saldo no fim de cada mês para o período pedido (${per.rot}): ${pr.map(x=>`${mLong(x.m).slice(0,3)}/${x.m.slice(2,4)} ${rTxt(x.fim)}`).join(', ')}.\n`;}catch(_){return '';}}
+function linhaDias(n){const hoje=hojeS(),fim=(()=>{const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;})();
+  const ev=[];let m=ymOf(hoje);for(let i=0;i<3&&m<=ymOf(fim);i++,m=addM(m,1)){for(const x of pend(m)){if(x.feito)continue;const d=`${m}-${pad(Math.min(x.dia,28))}`;if(d>=hoje&&d<=fim)ev.push({d,nome:x.nome,v:x.tipo==='gasto'?-x.valor:x.valor});}}
+  ev.sort((a,b)=>a.d.localeCompare(b.d));let sa=saldoAtual(S);for(const e of ev){sa+=e.v;e.saldo=sa;}return {fim,ev,saldo:sa};}
 function painelTipos(f){const t=norm(f||''),ts=[];
   if(/(como (anda|esta|estou|ta|to|vai)|minha (situacao|condicao|vida financeira)|condicao financeira|resumo|panorama|hoje)/.test(t))ts.push('hoje');
-  if(/(daqui|proxim[oa]s? (mes|meses|ano)|futuro|vou estar|vou ficar|projec|previs|\b\d+ meses|seis meses|doze meses|ano que vem|mes que vem|seguir (nesse|esse|assim)|continuar assim)/.test(t))ts.push('meses');
+  if(/(daqui|proxim[oa]s? (mes|meses|ano|semana|dias)|futuro|vou estar|vou ficar|projec|previs|\b\d+ (meses|semanas|dias|anos)|seis meses|doze meses|ano que vem|mes que vem|semana que vem|ano e meio|seguir (nesse|esse|assim)|continuar assim)/.test(t))ts.push(periodoDe(f)?.tipo==='dias'?'dias':'meses');
+  if(!ts.includes('meses')&&!ts.includes('dias')&&!/(ultim|passad|atras|gastei|gastou)/.test(t)){const per=periodoDe(f);if(per)ts.push(per.tipo);}
   if(/(gast(o|ando|ei|os) (mais|muito)|onde (eu )?(estou |to |ando )?gast|categoria|com o que (eu )?gasto)/.test(t))ts.push('gastos');
   return ts;}
 function painelHtml(f){const ts=painelTipos(f);if(!ts.length)return '';let h='';
   try{
   if(ts.includes('hoje')){const p=podeHoje(),e=etapa(),cm=ymOf(hojeS()),falta=pend(cm).filter(x=>!x.feito&&x.tipo==='gasto').reduce((a,x)=>a+x.valor,0),sa=saldoAtual(S);
     h+=`<div class="painel"><span class="okick">Hoje</span><div class="pkpi"><div><span class="muted">Saldo em conta</span><b class="num ${sa<0?'neg':''}">${S.oculto?OCULTO:brl0(sa)}</b></div><div><span class="muted">Pode gastar hoje</span><b class="num ${p.hoje<0?'neg':'pos'}">${brl0(p.hoje)}</b></div><div><span class="muted">Falta pagar no mês</span><b class="num ${falta>0?'neg':''}">${brl0(falta)}</b></div><div><span class="muted">Etapa</span><b>${e.n} de 5</b></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">${e.t}</p></div>`;}
-  if(ts.includes('meses')){const m=/(\d+)\s*mes/.exec(norm(f)),pr=projecao(S),n=Math.max(2,Math.min(pr.length,m?Number(m[1])+1:pr.length)),xs=pr.slice(0,n),mx=Math.max(1,...xs.map(x=>Math.abs(x.fim)));
-    h+=`<div class="painel"><span class="okick">Saldo no fim de cada mês</span><div class="pbar">${xs.map((x,i)=>`<div class="pb"><span class="pv num ${x.fim<0?'neg':'pos'}">${brl0(x.fim).replace('R$ ','')}</span><i class="${x.fim<0?'neg':'pos'}" style="height:${Math.max(4,Math.round(Math.abs(x.fim)/mx*100))}%;animation-delay:${i*60}ms"></i><span class="pm">${mLong(x.m).slice(0,3)}</span></div>`).join('')}</div>
-    <p class="muted" style="margin:6px 0 0;font-size:13px">Pela previsão do app, se tudo seguir como está cadastrado.</p><button type="button" class="lnk" data-a="anoabrir" style="padding:6px 0 0">Ver os próximos 12 meses ›</button></div>`;}
+  if(ts.includes('meses')){const per=periodoDe(f),n=per?per.n+1:Math.max(2,num(S.horiz)||6),pr=projecao({...S,horiz:Math.min(37,Math.max(2,n))}),xs=pr.slice(0,Math.min(37,Math.max(2,n))),mx=Math.max(1,...xs.map(x=>Math.abs(x.fim))),muitos=xs.length>8;
+    h+=`<div class="painel"><span class="okick">Saldo no fim de cada mês${per?` · ${esc(per.rot)}`:''}</span><div class="pbar${muitos?' muitos':''}">${xs.map((x,i)=>`<div class="pb"><span class="pv num ${x.fim<0?'neg':'pos'}">${muitos&&i%3&&i!==xs.length-1?'':(Math.abs(x.fim)>=10000?(x.fim/1000).toFixed(0)+' mil':brl0(x.fim).replace('R$ ',''))}</span><i class="${x.fim<0?'neg':'pos'}" style="height:${Math.max(4,Math.round(Math.abs(x.fim)/mx*100))}%;animation-delay:${Math.min(i,20)*40}ms"></i><span class="pm">${!muitos||i%3===0||i===xs.length-1?`${mLong(x.m).slice(0,3)}${x.m.slice(5)==='01'||i===0||(muitos&&i===xs.length-1)?`<br>${x.m.slice(2,4)}`:''}`:'&nbsp;'}</span></div>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Em ${mLong(xs[xs.length-1].m)} de ${xs[xs.length-1].m.slice(0,4)}: <b class="${xs[xs.length-1].fim<0?'neg':'pos'}">${brl0(xs[xs.length-1].fim)}</b>. Pela previsão do app, se tudo seguir como está cadastrado.</p>${xs.length<=13?'<button type="button" class="lnk" data-a="anoabrir" style="padding:6px 0 0">Ver a análise mês a mês ›</button>':''}</div>`;}
+  if(ts.includes('dias')){const per=periodoDe(f),ld=linhaDias(per?per.n:7),dm=d=>`${d.slice(8)}/${d.slice(5,7)}`;
+    h+=`<div class="painel"><span class="okick">Até ${dm(ld.fim)} · ${esc(per?per.rot:'7 dias')}</span>${ld.ev.length?ld.ev.slice(0,12).map(e=>`<div class="pdia"><span class="muted">${dm(e.d)}</span><span>${esc(e.nome)}</span><b class="num ${e.v<0?'neg':'pos'}">${e.v<0?'−':'+'}${brl0(Math.abs(e.v))}</b></div>`).join(''):'<p class="muted" style="margin:6px 0">Nenhuma conta ou renda cadastrada cai nesse período.</p>'}
+    <p style="margin:8px 0 0">Saldo previsto em ${dm(ld.fim)}: <b class="num ${ld.saldo<0?'neg':'pos'}">${brl0(ld.saldo)}</b></p><p class="muted" style="margin:2px 0 0;font-size:13px">Só contas e rendas cadastradas; os gastos do dia a dia saem desse valor.</p></div>`;}
   if(ts.includes('gastos')){const cm=ymOf(hojeS()),cs=S.cats.map(c=>({c,g:gastoCat(S,c.id,cm)})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g).slice(0,5),mx=cs.length?cs[0].g:1;
     if(cs.length)h+=`<div class="painel"><span class="okick">Onde foi o dinheiro em ${mLong(cm)}</span>${cs.map(x=>`<div class="pcat"><span>${esc(x.c.nome)}</span><span class="num">${brl0(x.g)}</span><i style="width:${Math.round(x.g/mx*100)}%"></i></div>`).join('')}</div>`;}
   }catch(_){}
@@ -2281,7 +2309,7 @@ function nomeOrdinal(t){const s0=String(t||'');const m=norm(s0).match(/^(?:(?:o 
   return `${n}${suf} ${resto.charAt(0).toUpperCase()}${resto.slice(1)}`.slice(0,60);}
 function ordinaisIA(o,d=0){if(!o||typeof o!=='object'||d>4)return;for(const k of Object.keys(o)){const v=o[k];if((k==='nome'||k==='descricao')&&typeof v==='string')o[k]=nomeOrdinal(v);else if(v&&typeof v==='object')ordinaisIA(v,d+1);}}
 async function iaEntender(frase,ctx){ctx=ctx||{};const anl=ANALISE_PROX;ANALISE_PROX=false;frase=vzLimpa(frase);const url=iaEndereco();if(!url)return {erro:'a IA chegou ao limite de hoje e volta amanhã',ms:0};const conv=(ctx.aba||aba)!=='configurar'&&(ehPergunta(frase)||ehConversa(frase)||(CHAT.length>0&&!/\d/.test(frase))),ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),conv?45000:(ctx.aba||aba)==='configurar'||String(frase).length>120?25000:15000),t0=Date.now();iaConta();S.iaN=(S.iaN||0)+1;save();
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frase:String(frase).slice(0,700),categorias:S.cats.map(c=>c.nome),nomes:[...S.fixas,...S.rendas,...S.objs].map(x=>String(x.nome||'').slice(0,40)).filter(Boolean).slice(0,40),hoje:hojeS(),aba:ctx.aba||aba,...(ctx.passo?{passo:ctx.passo}:{}),ultima:ctx.ultima??iaUltima,codigo:S.iaCodigo||'',...(conv&&resumoIA()?{contexto:resumoIA()}:{}),...(anl?{analise:true}:{}),...(conv?{mentor:true,conversa:CHAT.slice(-6).map(m=>({de:m.de,t:String(m.t).slice(0,400)})),perfil:(S.perfil||[]).slice(0,20)}:{})}),signal:ctrl.signal});
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({frase:String(frase).slice(0,700),categorias:S.cats.map(c=>c.nome),nomes:[...S.fixas,...S.rendas,...S.objs].map(x=>String(x.nome||'').slice(0,40)).filter(Boolean).slice(0,40),hoje:hojeS(),aba:ctx.aba||aba,...(ctx.passo?{passo:ctx.passo}:{}),ultima:ctx.ultima??iaUltima,codigo:S.iaCodigo||'',...(conv&&resumoIA()?{contexto:(periodoLinha(frase)+resumoIA()).slice(0,1790)}:{}),...(anl?{analise:true}:{}),...(conv?{mentor:true,conversa:CHAT.slice(-6).map(m=>({de:m.de,t:String(m.t).slice(0,400)})),perfil:(S.perfil||[]).slice(0,20)}:{})}),signal:ctrl.signal});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(r.status===401||j.erro==='codigo_invalido'?'código de acesso da IA inválido: confira em Ajustes':j.erro==='limite_dia'?'a IA chegou ao limite de hoje e volta amanhã':r.status===429?'muitos pedidos, tente em 1 minuto':(j.erro||('HTTP '+r.status)));const brutos=Array.isArray(j.itens)&&j.itens.length?j.itens:[j.dados];const lista=brutos.filter(Boolean).slice(0,10).map(validarIA);
     ordinaisIA(j);const acao=ACOES_APP.includes(j.acao)?j.acao:'lancar';
     if(acao==='lancar'&&!lista.length)throw new Error('ia_sem_resposta');
