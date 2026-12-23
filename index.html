@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QY0hKvd411XyLkgr2NRkoq32U9b4ieXFKPS/bsqfDio='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vjFL3A59gxfRMIF6EPpI+eENKADQEwobaiXKLVrMal8='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -205,6 +205,17 @@ nav{view-transition-name:nav;background:var(--glass);-webkit-backdrop-filter:blu
 .vzsp{width:18px;height:18px;margin-left:8px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:var(--pink);animation:gira .8s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* v1.73: painel e conversa */
+.painel{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);animation:okin .35s var(--ease,ease-out) both}
+.pkpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.pkpi div{display:flex;flex-direction:column;gap:2px}.pkpi span{font-size:13px}.pkpi b{font-size:18px}
+.painel .pos{color:var(--verde)}.painel .neg{color:var(--verm)}
+.pbar{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}.pb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.pb i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--verde);transform-origin:bottom;animation:sobe .6s var(--ease,ease-out) both}.pb i.neg{background:var(--verm)}
+@keyframes sobe{from{transform:scaleY(0)}}.pb .pv{font-size:11px;margin-bottom:3px;white-space:nowrap}.pb .pm{font-size:12px;color:var(--soft);margin-top:4px}
+.pcat{position:relative;display:flex;justify-content:space-between;padding:7px 8px;margin-top:6px;border-radius:8px;overflow:hidden;font-size:14px}.pcat i{position:absolute;left:0;top:0;bottom:0;background:rgba(205,185,255,.16);z-index:0;transform-origin:left;animation:grow .6s var(--ease,ease-out) both}.pcat span{position:relative;z-index:1}
+#panel.conv .ltw{background:var(--card)}#panel.conv .ltw~.mic,#panel.conv #lt{}
+#panel.conv #iaacao+div{position:sticky;bottom:0;z-index:3;padding:10px 0 6px;margin-top:8px;background:linear-gradient(transparent,var(--card) 18%)}
+#panel.conv .chips[style*="margin-top:8px"],#panel.conv #iaintro,#panel.conv>label[for="lt"]{display:none}
 /* v1.71: análise automática da foto */
 .fotoan{margin-top:14px}.fotoan:empty{display:none}.fotoesp{display:flex;align-items:center;gap:10px;color:var(--soft);padding:12px 0}.fotoan .resp{font-size:15px}
 /* v1.66: foto no Posso? */
@@ -1251,7 +1262,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.72';
+const VERSAO='1.73';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2147,8 +2158,30 @@ function fotoPergunta(o,valor){const carro=o.tipo==='carro'||o.tipo==='moto';
 function fotoParaPosso(nome,valor,carro){irAba('comprar');setTimeout(()=>{const n=$('cn'),v=$('cv');if(n)n.value=String(nome||'').slice(0,60);if(v){v.value=valor?fmtMoney(valor):'';}
   if(carro){const p=$('cp'),r=$('cpr'),f=$('cf');if(f)f.value='conta';if(p)p.value='1';if(r)r.value='1';}
   if(valor)calcCompra();else v?.focus();try{$('res')?.scrollIntoView({behavior:'smooth',block:'center'});}catch(_){}},80);}
+
+// ---------- v1.73: painel junto da resposta, conforme o que a pessoa pediu (números do app, exatos) ----------
+function painelTipos(f){const t=norm(f||''),ts=[];
+  if(/(como (anda|esta|estou|ta|to|vai)|minha (situacao|condicao|vida financeira)|condicao financeira|resumo|panorama|hoje)/.test(t))ts.push('hoje');
+  if(/(daqui|proxim[oa]s? (mes|meses|ano)|futuro|vou estar|vou ficar|projec|previs|\b\d+ meses|seis meses|doze meses|ano que vem|mes que vem|seguir (nesse|esse|assim)|continuar assim)/.test(t))ts.push('meses');
+  if(/(gast(o|ando|ei|os) (mais|muito)|onde (eu )?(estou |to |ando )?gast|categoria|com o que (eu )?gasto)/.test(t))ts.push('gastos');
+  return ts;}
+function painelHtml(f){const ts=painelTipos(f);if(!ts.length)return '';let h='';
+  try{
+  if(ts.includes('hoje')){const p=podeHoje(),e=etapa(),cm=ymOf(hojeS()),falta=pend(cm).filter(x=>!x.feito&&x.tipo==='gasto').reduce((a,x)=>a+x.valor,0),sa=saldoAtual(S);
+    h+=`<div class="painel"><span class="okick">Hoje</span><div class="pkpi"><div><span class="muted">Saldo em conta</span><b class="num ${sa<0?'neg':''}">${S.oculto?OCULTO:brl0(sa)}</b></div><div><span class="muted">Pode gastar hoje</span><b class="num ${p.hoje<0?'neg':'pos'}">${brl0(p.hoje)}</b></div><div><span class="muted">Falta pagar no mês</span><b class="num ${falta>0?'neg':''}">${brl0(falta)}</b></div><div><span class="muted">Etapa</span><b>${e.n} de 5</b></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">${e.t}</p></div>`;}
+  if(ts.includes('meses')){const m=/(\d+)\s*mes/.exec(norm(f)),pr=projecao(S),n=Math.max(2,Math.min(pr.length,m?Number(m[1])+1:pr.length)),xs=pr.slice(0,n),mx=Math.max(1,...xs.map(x=>Math.abs(x.fim)));
+    h+=`<div class="painel"><span class="okick">Saldo no fim de cada mês</span><div class="pbar">${xs.map((x,i)=>`<div class="pb"><span class="pv num ${x.fim<0?'neg':'pos'}">${brl0(x.fim).replace('R$ ','')}</span><i class="${x.fim<0?'neg':'pos'}" style="height:${Math.max(4,Math.round(Math.abs(x.fim)/mx*100))}%;animation-delay:${i*60}ms"></i><span class="pm">${mLong(x.m).slice(0,3)}</span></div>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Pela previsão do app, se tudo seguir como está cadastrado.</p><button type="button" class="lnk" data-a="anoabrir" style="padding:6px 0 0">Ver os próximos 12 meses ›</button></div>`;}
+  if(ts.includes('gastos')){const cm=ymOf(hojeS()),cs=S.cats.map(c=>({c,g:gastoCat(S,c.id,cm)})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g).slice(0,5),mx=cs.length?cs[0].g:1;
+    if(cs.length)h+=`<div class="painel"><span class="okick">Onde foi o dinheiro em ${mLong(cm)}</span>${cs.map(x=>`<div class="pcat"><span>${esc(x.c.nome)}</span><span class="num">${brl0(x.g)}</span><i style="width:${Math.round(x.g/mx*100)}%"></i></div>`).join('')}</div>`;}
+  }catch(_){}
+  return h;}
+// Depois da 1ª resposta, a janela vira conversa: o campo desce e fica embaixo, como no WhatsApp.
+function modoConversa(){const pn=$('panel'),t=$('lt');if(!pn||!t||!CHAT.length)return;const row=t.closest('.ltw')?.parentElement,box=$('iaacao');if(!row||!box)return;
+  pn.classList.add('conv');if(row.nextElementSibling!==null&&box.nextElementSibling!==row){box.after(row);const st=$('micst');if(st)row.after(st);}
+  t.placeholder='Responder…';}
 // ---------- Assistente (v1.62): conversa, ações sugeridas, o que lembrar sobre a pessoa ----------
-let CHAT=[];
+let CHAT=[],CHAT_T=0;
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('aj')){if(d.open){AJ_ABERTO.add(d.id);usoMais('aj',d.id);}else AJ_ABERTO.delete(d.id);}},true);
 // Conversa (sem ser pergunta com '?'): desabafo, pedido de ajuda ou plano. Vai com o resumo para a assistente.
 const ehConversa=f=>{const t=norm(f||'');return !/\d/.test(t)&&/\b(quero|queria|preciso|precisava|estou|to|tô|me ajud|ajuda|dica|ideia|pensando|medo|preocupad|endividad|perdid|melhorar|organizar|investir|guardar dinheiro|juntar dinheiro|sobrou|sobrando|apertad|sufoco|desesper|bom dia|boa tarde|boa noite)\b/.test(t);};
@@ -2180,7 +2213,7 @@ function perfilHtml(){const p=S.perfil||[];
 function respostaHtml(r){const txt=r.pergunta.txt;
   if(!txt)return `<b>Não consegui montar a resposta agora.</b><div class="muted" style="margin-top:4px">Tente perguntar de outro jeito.</div>`;
   const m=r.mentor;
-  return `${chatHtml()}<span class="okick">Rumo responde</span><div class="resp" id="iaresp">${esc(txt).replace(/\n+/g,'<br>')}</div>
+  return `${chatHtml()}<span class="okick">Rumo responde</span><div class="resp" id="iaresp">${esc(txt).replace(/\n+/g,'<br>')}</div>${r.pergunta.tema==='financas'?painelHtml(r.frase||''):''}
   ${m&&m.fontes.length?`<p class="muted fontes" style="margin:8px 0 0;font-size:13px">Fontes: ${m.fontes.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo)}</a>`).join(' · ')}</p>`:''}
   ${m&&m.fazer?`<button type="button" class="btn sm" data-a="mfazer" data-v="${esc(m.fazer)}" style="margin-top:10px;white-space:normal;text-align:left">Fazer: ${esc(m.fazer)}</button>`:''}
   ${m&&m.lembrar.length?m.lembrar.map(x=>`<div class="row" style="margin-top:8px"><div class="grow muted" style="font-size:14px">Guardar que você ${esc(x.replace(/^(eu |você |voce )/i,''))}?</div><button type="button" class="btn sm ghost" data-a="mlembra" data-v="${esc(x)}">Guardar</button></div>`).join(''):''}
@@ -2267,8 +2300,8 @@ async function rodarIA(frase,origem){if(!frase||!$('lt'))return;iaFonte=null;if(
   if(origem!=='digitando'&&ehObrigatorio(frase)&&!ehPedidoAno(frase)){const c=res.acao==='comprar'&&res.compra?res.compra:{},d=res.d||{},pl=parse(frase),v=num(c.valor)||num(d.valor)||num(pl.valor);
     if(v>0){const nm=(norm(frase).match(/(\d+) ?(x|vezes|parcelas)/)||[])[1],jm=(String(frase).match(/juros d[eo] ?(\d+(?:[.,]\d+)?) ?%/i)||[])[1];
       irPreciso({desc:c.desc||d.desc||'',valor:v,n:Number(nm)||(c.n>1?c.n:0),juros:jm?jm.replace('.',','):'',inicio:mesDaFrase(frase)});return;}}
-  if(res.acao==='pergunta'&&res.pergunta&&res.pergunta.txt&&res.pergunta.tema!=='app'){CHAT.push({de:'eu',t:frase},{de:'rumo',t:res.pergunta.txt});CHAT=CHAT.slice(-12);}
-  if(res.acao!=='lancar'&&mostrarAcao(res,origem!=='digitando')){return;}
+  if(res.acao==='pergunta'&&res.pergunta&&res.pergunta.txt&&res.pergunta.tema!=='app'){CHAT.push({de:'eu',t:frase},{de:'rumo',t:res.pergunta.txt});CHAT=CHAT.slice(-12);CHAT_T=Date.now();}
+  if(res.acao!=='lancar'&&mostrarAcao(res,origem!=='digitando')){if(res.acao==='pergunta'&&CHAT.length){modoConversa();const t=$('lt');if(t)t.value='';}return;}
   $('iaacao').innerHTML='';mostrarForm();
   const L=casarPend(res.lista||[res.d]);iaUltima=descrever(res);
   if(L.length===1&&L[0].marca){$('lform').classList.add('hide');return mostrarAcao({...res,acao:'marcar',marcar:{nome:L[0].marca.nome,valor:num(L[0].valor)}},false);}
@@ -2530,7 +2563,7 @@ function poderesHtml(){const temObj=S.objs.length>0,o=S.objs[0];
     ['simula','Planeja um gasto que vem','vou ter que fazer um tratamento de 12 mil em julho do ano que vem','#0e7490',1]];
   return `<div class="poder" id="iaintro"><div class="pk">${SPARK.replace('width="28" height="28"','width="16" height="16"')}O que o Rumo faz</div><p>Fale como falaria com um amigo. Pode misturar tudo numa frase só. Toque num exemplo para ver.</p>
   <div class="pgrid">${P.map(([k,t,ex,c,run])=>`<button type="button" class="pc" data-a="${run?'iaex':'iapre'}" data-v="${esc(ex)}" style="--c:${c}"><span class="pi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIC[k]}</svg></span><b>${t}</b><span>“${esc(ex)}”</span></button>`).join('')}</div><button type="button" class="lnk" data-a="iaex" data-v="o que você faz?" style="margin-top:6px">Ver tudo o que dá para pedir ›</button></div>`;}
-function sheetLancar(){const vr=S.vr.ativo;vozChecar();CHAT=[];
+function sheetLancar(){const vr=S.vr.ativo;vozChecar();if(Date.now()-CHAT_T>30*60e3)CHAT=[];
   const ia=!!iaEndereco();abrir(`<h2 style="font-size:24px">${ia?'Fale com o Rumo':'Lançar'}</h2>
   <label for="lt">${ia?'Pergunte, peça uma análise ou conte um gasto':'Fale ou escreva como falaria'}</label><div style="display:flex;gap:8px;align-items:flex-start"><div class="ltw"><textarea id="lt" rows="1" maxlength="300" placeholder="${ia?'Ex.: posso comprar uma TV de 2 mil?':'Ex.: 45 no mercado no VR'}" autocomplete="off"></textarea><button type="button" class="ltx" data-a="ltclr" aria-label="Limpar o texto">×</button></div>${SR?`<button class="mic" id="mic" data-a="mic" aria-label="Falar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}</div>${ia?(aba==='inicio'?poderesHtml():`<div class="chips" style="margin-top:8px">${(EXEMPLOS[aba]||EXEMPLOS.inicio).map(t=>`<button type="button" class="chip" style="min-height:40px;padding:4px 12px;font-size:14px" data-a="iaex" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`):''}<div class="muted" id="micst"></div><div id="iaacao"></div>${ia?'<button type="button" class="lnk" id="lmao" data-a="lmao">Lançar à mão ›</button>':''}<div id="lform" class="${ia?'hide':''}">
   <input type="hidden" id="ltp" value="gasto"><input type="hidden" id="lc" value="${esc((S.cats.find(c=>c.id==='outros')||S.cats[0]||{}).id||'')}"><input type="hidden" id="lpg" value="conta">
@@ -2547,7 +2580,8 @@ function sheetLancar(){const vr=S.vr.ativo;vozChecar();CHAT=[];
   <label>Data</label><div class="chips"><button type="button" class="chip" data-a="dt" data-v="0">Hoje</button><button type="button" class="chip" data-a="dt" data-v="1">Ontem</button><input id="ldt" aria-label="Data do lançamento" type="date" value="${hojeS()}" max="${hojeS()}" style="width:auto;flex:1;min-width:150px"></div>
   <label for="ld">Descrição <span class="muted">(opcional)</span></label><input id="ld" maxlength="60" placeholder="Ex.: Mercado da semana">
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" data-a="salvar" style="flex:1">Salvar</button><button class="btn ghost" data-a="fechar">Cancelar</button></div></div>`);
-  syncL();if(autoMic&&SR&&!CV)ouvir();else if(!CV)setTimeout(()=>$('lt')?.focus(),50);autoMic=false;}
+  syncL();if(CHAT.length&&iaEndereco()){const b=$('iaacao');if(b){b.innerHTML=`<div class="chat" aria-label="Conversa até aqui">${CHAT.slice(-8).map(m=>`<div class="cb ${m.de==='eu'?'eu':'ru'}">${esc(m.t).replace(/\n+/g,'<br>')}</div>`).join('')}</div><button type="button" class="btn sm ghost" data-a="mnova">Nova conversa</button>`;modoConversa();}}
+  if(autoMic&&SR&&!CV)ouvir();else if(!CV)setTimeout(()=>$('lt')?.focus(),50);autoMic=false;}
 
 /* ---------- Modo conversa: o Rumo ouve, faz, responde em voz alta e volta a ouvir ---------- */
 // Pergunta e simulação respondem na hora. O que muda seus dados é lido em voz alta e só é salvo depois de um "sim".
@@ -2821,7 +2855,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='batcopiar'){const t=textoBateria();try{navigator.clipboard.writeText(t).then(()=>toast('Resultado copiado'),()=>abrir(`<h2>Resultado</h2><textarea style="width:100%;height:300px">${esc(t)}</textarea><button class="btn" data-a="fechar">Ok</button>`));}catch(e){}return;}
   if(a==='iaexec'){if(b.dataset.feito)return;b.dataset.feito='1';iaExec(b.dataset.op,b);return;}
   if(a==='iafala'){if(falando)calar();else falar(iaPend?.pergunta?.txt||'');const x=$('iafala');if(x)x.textContent=falando?'Parar':'Ouvir';return;}
-  if(a==='iaoutra'){calar();const t=$('lt');$('iaacao').innerHTML='';$('micst').textContent='';if(t){t.value='';t.focus();}return;}
+  if(a==='iaoutra'){calar();const t=$('lt');$('micst').textContent='';modoConversa();if(t){t.value='';t.focus();t.scrollIntoView({block:'center',behavior:'smooth'});}return;}
   if(a==='iaresumo'){S.iaResumo=b.dataset.v==='on';save();render();return;}
   if(a==='vermais'){const k=b.dataset.v;if(verMais.has(k))verMais.delete(k);else verMais.add(k);const y=scrollY;render();scrollTo(0,y);return;}
   if(a==='impdesf'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocar de novo para desfazer';b.classList.remove('ghost');return;}const n=desfazerImp(b.dataset.v);render();toast(`Importação desfeita: ${n} ${n===1?'item saiu':'itens saíram'}`);return;}
@@ -2847,7 +2881,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='irajuste'){AJ_ABERTO.add(b.dataset.v);irAba('ajustes');setTimeout(()=>{const d=$(b.dataset.v);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}},80);return;}
   if(a==='mfazer'){const t=$('lt');if(!t)return;t.value=b.dataset.v;clearTimeout(iaT);rodarIA(t.value,'enter');return;}
   if(a==='mlembra'){const v=String(b.dataset.v||'').slice(0,120);if(v&&!(S.perfil||[]).some(p=>norm(p)===norm(v))){S.perfil=[...(S.perfil||[]),v].slice(-30);save();}const r=b.closest('.row');if(r)r.innerHTML='<div class="grow muted" style="font-size:14px">Guardado. Dá para ver e apagar em Ajustes → IA.</div>';return;}
-  if(a==='mnova'){CHAT=[];const t=$('lt');$('iaacao').innerHTML='';$('micst').textContent='';if(t){t.value='';t.focus();}return;}
+  if(a==='mnova'){$('panel')?.classList.remove('conv');CHAT=[];const t=$('lt');$('iaacao').innerHTML='';$('micst').textContent='';if(t){t.value='';t.focus();}return;}
   if(a==='dicaia'){const q=b.dataset.v;sheetLancar();const t=$('lt');if(t){t.value=q;rodarIA(q,'enter');}return;}
   if(a==='dicafora'){S.dicaFora={[b.dataset.v]:hojeS()};save();render();return;}
   if(a==='perfiladd'){const i=$('perfilnovo'),v=String(i&&i.value||'').replace(/[\u0000-\u001f<>`{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);if(!v)return;if(!(S.perfil||[]).some(p=>norm(p)===norm(v))){S.perfil=[...(S.perfil||[]),v].slice(-30);save();}render();setTimeout(()=>$('perfilnovo')?.focus(),30);return;}
