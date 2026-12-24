@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-etjbYt5zNmt7O0JKG+wyyhLoaAayKNrnsVg8CPvsf80='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X2ljqArTQXG8DsH7TvycEYLjZZP920hgPyMeu77NSY0='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -813,7 +813,7 @@ const NOMES_BR='ana adriana alex alexandre aline amanda andre andressa antonio a
 function donoDe(desc){const w=norm(desc).split(/[^a-z0-9]+/).filter(Boolean);
   for(const p of PESSOAS(S)){const ns=[p.nome,...(p.ap||[])].map(x=>norm(x)).filter(x=>x.length>=2);for(const n of ns){const nw=n.split(' ');for(let i=0;i+nw.length<=w.length;i++)if(nw.every((x,j)=>w[i+j]===x))return {id:p.id};}}
   // Nome comum só vale como primeira ou última palavra ("LUIZ - MERCADO LIVRE", "SHOPEE FELIPE"), nunca no meio ("Magazine Luiza", "Padaria São João").
-  const ws=w.filter(x=>!/^\d+$/.test(x)&&!['parcela','parc','de','com','br'].includes(x));for(const c of [ws[0],ws[ws.length-1]])if(c&&NOMES_BR.includes(c)&&!['sao','santa','santo','dona','seu','dom','padre','rua','av','frei','irma','magazine','casa','drogaria','farmacia','padaria','posto'].includes(ws[ws.indexOf(c)-1]||''))return {novo:c.charAt(0).toUpperCase()+c.slice(1)};
+  const ws=w.filter(x=>!/^\d+$/.test(x)&&!['parcela','parc','de','com','br'].includes(x));for(const c of [ws[0],ws[ws.length-1],ws[ws.length-2],ws[1]])if(c&&NOMES_BR.includes(c)&&!['sao','santa','santo','dona','seu','dom','padre','rua','av','frei','irma','magazine','casa','drogaria','farmacia','padaria','posto'].includes(ws[ws.indexOf(c)-1]||''))return {novo:c.charAt(0).toUpperCase()+c.slice(1)};
   return null;}
 function pessoaNova(nome){nome=String(nome||'').trim().slice(0,30);if(!nome)return '';const ex=PESSOAS(S).find(p=>norm(p.nome)===norm(nome));if(ex)return ex.id;const id=uid();S.pessoas=[...PESSOAS(S),{id,nome,ap:[]}];return id;}
 // v1.75: salário cai sozinho. Renda fixa (CLT, estágio, servidor, aposentadoria, sem tipo) conta como recebida no dia;
@@ -935,9 +935,12 @@ function impPreparar(lido,tipo){const L=lido.linhas.slice(0,500);tipo=tipo||lido
     else if(tipo==='conta'&&/pagamento.*(fatura|cartao)|fatura.*cartao|pgto.*cartao|pag(to)? (de )?fatura/.test(nd)){it.ok=false;it.nota='Pagamento da fatura: marco a fatura do mês como paga';it.casa={key:'fat',nome:'Fatura do cartão',tipo:'gasto'};}
     else{const fx=gasto&&S.fixas.find(f=>{const w=norm(f.nome).split(' ').find(w=>w.length>=4);return w&&nd.includes(w)&&Math.abs(fixaVal(f,ymOf(x.data))-val)<=Math.max(5,val*0.15);});
       const rd=!gasto&&S.rendas.find(r=>{const w=norm(r.nome).split(' ').find(w=>w.length>=4);const rv=r.valor||0;return (w&&nd.includes(w))||(rv>0&&Math.abs(rv-val)<=rv*0.1);});
-      const dup=S.lanc.find(l=>!l.auto&&Math.abs(l.valor-(pc?val*pc.n:val))<0.02&&Math.abs(mDiffD(l.data,x.data))<=2)||(pc&&S.parcelas.find(p=>Math.abs(p.valor-val)<0.02&&p.n===pc.n));
+      // v1.83: na fatura, "já lançado" só vale contra compra no crédito com descrição parecida (antes uma conta paga de mesmo valor, ou outra parcela de mesmo valor, sumia com a compra da fatura)
+      const nd6=norm(pc?pc.desc:x.desc).replace(/[^a-z0-9]/g,'').slice(0,6),pareceDesc=t=>!nd6||norm(t||'').replace(/[^a-z0-9]/g,'').slice(0,6)===nd6;
+      const dup=S.lanc.find(l=>!l.auto&&l.cat!=='_rec'&&(tipo!=='cartao'||l.pag==='credito')&&Math.abs(l.valor-(pc?val*pc.n:val))<0.02&&Math.abs(mDiffD(l.data,x.data))<=2&&(tipo!=='cartao'||pareceDesc(l.desc)))||(pc&&S.parcelas.find(p=>Math.abs(p.valor-val)<0.02&&p.n===pc.n&&pareceDesc(p.desc)));
       if(impJa.has(it.sig)){it.ok=false;it.nota='Já importado antes';it.ja=1;}
       else if(dup){it.ok=false;it.nota='Parece já lançado no app';}
+      else if(fx&&tipo==='cartao'){it.nota=`Conta fixa ${fx.nome} paga no cartão: entra na fatura e a conta do mês fica paga`;it.casaCartao={key:'f:'+fx.id,nome:fx.nome};}
       else if(fx){it.ok=false;it.nota=`Conta fixa ${fx.nome}: marco como paga`;it.casa={key:'f:'+fx.id,nome:fx.nome,tipo:'gasto'};}
       else if(rd){it.ok=false;const pt=partes(rd).sort((a,b)=>Math.abs(a.valor-val)-Math.abs(b.valor-val))[0];it.nota=`Renda ${rd.nome}: marco como recebida`;it.casa={key:pt.k,nome:rd.nome,tipo:'entrada'};}}
     return it;});
@@ -1001,6 +1004,7 @@ function impConfirmar(){const I=IMP;if(!I)return;const sel=I.itens.filter(x=>x.o
   const ks=Object.keys(S.catAprende);if(ks.length>500)for(const k of ks.slice(0,ks.length-500))delete S.catAprende[k];
   if(I.saldo&&$('impsd')&&$('impsd').checked){S.saldo=I.saldo.valor;S.saldoData=I.saldo.data;S.saldoTs=Date.parse(I.saldo.data+'T23:59:59');delete S.saldoPend;}
   let marcou=0;const cmI=ymOf(hojeS());
+  if(I.tipo==='cartao')for(const x of I.itens)if(x.ok&&x.casaCartao&&!marc(S,ymOf(x.data),x.casaCartao.key)){marcarEm(x.casaCartao.key,x.valor,'gasto',x.casaCartao.nome,x.data,true);reg.marcas.push([ymOf(x.data),x.casaCartao.key]);marcou++;}
   if(I.tipo==='conta')for(const x of I.itens)if(x.casa&&ymOf(x.data)===cmI&&!marc(S,cmI,x.casa.key)){marcarEm(x.casa.key,x.valor,x.casa.tipo,x.casa.nome,x.data);reg.marcas.push([cmI,x.casa.key]);marcou++;}
   reg.n=n;reg.saldo=!!(I.saldo&&$('impsd')&&$('impsd').checked);S.imports=[reg,...(S.imports||[])].slice(0,10);
   const fimExt=I.tipo==='conta'?(I.saldo&&I.saldo.data)||I.itens.map(x=>x.data).sort().pop():null;
@@ -1419,7 +1423,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.82';
+const VERSAO='1.83';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -1445,7 +1449,7 @@ function render0(){const t=hojeS();if(S.setup){if(!S.usoDesde&&!S.exemplo){S.uso
   if(aba==='comprar'&&S.setup){calcCompra();}
   clearTimeout(conqT);conqT=setTimeout(()=>{try{checarConq();}catch(e){}},500);
   if(S.setup&&aba!=='inicio'){const pr=projecao(S),cm=pr[0].m,d=Number(hojeS().slice(8));AV=avisos(pr,cm,d,diasNoMes(cm)-d+1);}
-  $('bell').style.display=S.setup?'':'none';{const nv=AV.filter(a=>!avVisto(a)).length;$('bellN').textContent=nv||'';$('bell').setAttribute('aria-label',nv?`${nv} Avisos e dicas`:'Avisos e dicas');}}
+  $('bell').style.display=S.setup?'':'none';{const nv=avDia(AV).filter(a=>!avVisto(a)).length;$('bellN').textContent=nv||'';$('bell').setAttribute('aria-label',nv?`${nv} Avisos e dicas`:'Avisos e dicas');}}
 
 function vBoas(){return `<div class="card welcome"><svg class="bus" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#cdb9ff" stroke-opacity=".4" stroke-width="1.5"/><g class="ag"><path d="M12 3.6l2.5 8.4h-5z" fill="#ff5c8a"/><path d="M12 20.4l-2.5-8.4h5z" fill="#cdb9ff"/></g><circle cx="12" cy="12" r="1.3" fill="#191b20"/></svg><h1 style="margin-bottom:8px">Seu consultor financeiro de bolso.</h1>
   <p class="muted" style="font-size:16px">Diga quanto entra, quanto já está comprometido e o que você quer conquistar. O Rumo mostra quanto dá para gastar hoje e quanto cada compra atrasa seus objetivos.</p>
@@ -1695,7 +1699,8 @@ function avisos(pr,cm,dia,falta){const A=[],U=(pri,t,d,act)=>A.push({urg:true,pr
   const dB=S.ultBackup?Math.floor((Date.now()-S.ultBackup)/864e5):null;if(!S.exemplo&&S.lanc.length>=5&&(dB===null||dB>=14))U(7,'Faça um backup',`${dB===null?'Você ainda não fez backup.':`Faz ${dB} dias desde o último.`} Seus dados ficam só neste celular.`,'<button class="btn" data-a="exportar" style="width:100%">Fazer backup agora</button>');
   for(const x of (S.anuais||[])){for(let k=1;k<=3;k++){const m=addM(cm,k);if(anualK(x,m)===0){const n=x.n||1;D(1,`${esc(x.nome)} em ${mLong(m)}`,`${n>1?`${n}x de ${brl(num(x.valor)/n)}`:brl(num(x.valor))}. Já está na projeção.${k>1&&n===1?` Guardando ${brl(num(x.valor)/k)} por mês até lá, não pesa de uma vez.`:''}`);break;}}}
   if(!(S.anuais||[]).some(x=>x.pres)&&[11,12,1,2].includes(Number(cm.slice(5))))D(2,'Quanto você vai gastar com presentes no ano?','Páscoa, Dia das Mães, Dia das Crianças, Natal, aniversários. Diga quanto quer gastar em cada data e o app mostra quanto juntar por mês.','<button class="btn" data-a="datas" style="width:100%">Planejar presentes do ano</button>');
-  if(!(S.anuais||[]).length&&[10,11,12,1].includes(Number(cm.slice(5))))D(2,'Começo de ano tem IPVA, IPTU e escola','Cadastre essas despesas para elas entrarem na projeção.','<button class="btn" data-a="ir" data-v="ajustes" style="width:100%">Cadastrar despesas do ano</button>');
+  const temCarro=[...S.fixas.map(f=>f.nome),...(S.anuais||[]).map(a=>a.nome),...S.cats.map(c=>c.nome),...S.lanc.slice(-300).map(l=>l.desc||'')].some(t=>/gasolina|combust|posto|ipva|carro|\bmoto\b|estacionamento|licenciamento|seguro auto|oficina/i.test(t));
+  if(!(S.anuais||[]).length&&[10,11,12,1].includes(Number(cm.slice(5))))D(2,temCarro?'Começo de ano tem IPVA e licenciamento':'Começo de ano tem contas que vêm uma vez por ano',temCarro?'IPVA, licenciamento, e se tiver: IPTU, matrícula, material escolar. Cadastre para entrarem na previsão.':'IPTU, matrícula, material escolar, anuidade... Se você tem alguma, cadastre para entrar na previsão.','<button class="btn" data-a="ir" data-v="ajustes" style="width:100%">Cadastrar despesas do ano</button>');
   if(S.diaFechamento&&!S.semCartao){const F=S.diaFechamento,dd=F-dia;
     if(dd===0)D(0,'Hoje é o melhor dia para o crédito',`A fatura fechou: uma compra hoje só vence em ${mLong(mesFatura(hojeS()))}.`);
     else if(dd>0&&dd<=3)D(0,`Fatura fecha dia ${F}`,`Compras no crédito até o dia ${F-1} vencem em ${mLong(mesFatura(hojeS()))}; se puder esperar até o dia ${F}, só em ${mLong(addM(mesFatura(hojeS()),1))}.`);}
@@ -1708,9 +1713,11 @@ function avisos(pr,cm,dia,falta){const A=[],U=(pri,t,d,act)=>A.push({urg:true,pr
   return A.sort((a,b)=>(b.urg-a.urg)||(a.pri-b.pri));}
 // Aviso já visto não conta no sino. Se o texto do aviso mudar (novo valor, nova data), ele volta a contar.
 const avChave=a=>String(a.t).replace(/<[^>]*>/g,'');
+// v1.83: dicas aos poucos. O que é urgente aparece sempre; as dicas entram 2 por dia, em rodízio, e voltam nos outros dias.
+function avDia(L){const dic=L.filter(a=>!a.urg);if(dic.length<=2)return L;const d=Math.floor(Date.parse(hojeS()+'T12:00:00')/864e5),k=(d*2)%dic.length;const hoje=[dic[k],dic[(k+1)%dic.length]];return L.filter(a=>a.urg||hoje.includes(a));}
 const avVisto=a=>(S.avVistos||[]).includes(avChave(a));
-function sheetAvisos(){S.avVistos=[...new Set([...AV.map(avChave),...(S.avVistos||[])])].slice(0,120);save();$('bellN').textContent='';
-  const urg=AV.filter(a=>a.urg),dic=AV.filter(a=>!a.urg);const bl=a=>`<div class="row" style="display:block"><b>${a.t}</b><p style="margin:4px 0 8px" class="muted">${a.d}</p>${a.act||''}</div>`;
+function sheetAvisos(){const AVd=avDia(AV);S.avVistos=[...new Set([...AVd.map(avChave),...(S.avVistos||[])])].slice(0,120);save();$('bellN').textContent='';
+  const urg=AVd.filter(a=>a.urg),dic=AVd.filter(a=>!a.urg);const bl=a=>`<div class="row" style="display:block"><b>${a.t}</b><p style="margin:4px 0 8px" class="muted">${a.d}</p>${a.act||''}</div>`;
   abrir(`<h2 style="font-size:24px">Avisos e dicas</h2>${urg.length?`<label>Precisa de atenção</label>${urg.map(bl).join('')}`:'<p class="muted">Nada urgente agora.</p>'}${dic.length?`<label>Dicas</label>${dic.map(bl).join('')}`:''}<button class="btn ghost" data-a="fechar" style="width:100%;margin-top:12px">Fechar</button>`);}
 function vInicio(){const pr=projecao(S),cm=pr[0].m,t=hojeS(),dia=Number(t.slice(8)),falta=diasNoMes(cm)-dia+1;
   const rest=catsCaixa(S).reduce((a,c)=>a+Math.max(c.teto-gastoCat(S,c.id,cm),0),0);
@@ -1721,7 +1728,7 @@ function vInicio(){const pr=projecao(S),cm=pr[0].m,t=hojeS(),dia=Number(t.slice(
   const hz=pr.map(p=>{const h=Math.abs(p.fim)/mx*80;return `<div class="hc"><div class="up">${p.fim>=0?`<i style="height:${h}%"></i><span class="hv num" style="bottom:calc(${h}% + 2px)">${k(p.fim)}</span>`:''}</div>
     <div class="dn">${p.fim<0?`<i style="height:${h}%"></i><span class="hv num neg" style="top:calc(${h}% + 2px)">${k(p.fim)}</span>`:''}</div><div class="lab">${MES[Number(p.m.slice(5))-1]}${p.m.slice(5)==='01'||p===pr[0]?'<br>'+p.m.slice(2,4):''}</div></div>`;}).join('');
   const AVx=avisos(pr,cm,dia,falta);AV=AVx;const urg=AVx.filter(a=>a.urg),nd=AVx.length-urg.length;
-  const urgI=urg.filter(a=>!/com data passada/.test(a.t));const avHtml=urgI.length?`<div class="avs">${urgI.slice(0,3).map(a=>`<button class="av" data-a="aviso" data-i="${AVx.indexOf(a)}"><i></i><span>${a.t}</span><em aria-hidden="true">›</em></button>`).join('')}${urgI.length>3?`<button class="btn sm ghost" data-a="dicas" style="margin-top:4px">Ver todos os avisos (${urg.length})</button>`:''}</div>`:'';
+  const urgI=urg.filter(a=>!/com data passada/.test(a.t));const avHtml=urgI.length?`<div class="avs">${urgI.slice(0,2).map(a=>`<button class="av" data-a="aviso" data-i="${AVx.indexOf(a)}"><i></i><span>${a.t}</span><em aria-hidden="true">›</em></button>`).join('')}${urgI.length>2?`<button class="btn sm ghost" data-a="dicas" style="margin-top:4px">Ver todos os avisos (${urg.length})</button>`:''}</div>`:'';
   const itM=pend(cm),pendM=itM.filter(x=>!x.feito).sort((a,b)=>(Number(b.dia)<dia)-(Number(a.dia)<dia)||a.dia-b.dia),shM=mesTodos?itM:pendM.slice(0,3);
   const vencidas=pendM.filter(x=>Number(x.dia)<dia),pgq=!mesTodos&&vencidas.length?`<p class="pgq"><b>${vencidas.every(x=>x.tipo==='entrada')?'Já recebeu?':vencidas.length>1?'Você já pagou estas contas?':'Você já pagou esta conta?'}</b> Hoje é dia ${dia}. Toque no quadrado do que já foi${vencidas.length>3?` (${vencidas.length} no total)`:''}.</p>`:'';
   const lista=pgq+shM.map(x=>`<div class="row${x.feito?' feito':''}"><button class="chk ${x.feito?'on':''}" data-a="marcar" data-k="${x.key}" aria-label="Marcar ${esc(x.nome)}">${x.feito?'✓':''}</button>
