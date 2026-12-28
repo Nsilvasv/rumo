@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xd/qX0ZSGk6DfF/u14PbXA05DELvm2qAglZnIXMFbH4='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OnEoW2Qfhw+Mxg0WfE/fgm8GRZb7qNaSBhmLF25qE/g='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -1325,6 +1325,37 @@ function bicoCard(pr){const b=bicoInfo();if(!b)return '';const prop=S.bicoProp||
   <p style="margin:0">${nome} traz <b>${brl0(b.val)}</b> por mês${h}.</p><p style="margin:6px 0 0">${txt}</p>${objTxt}
   <label style="margin-top:12px">Para que serve o bico hoje?</label><div class="chips">${BICO_PROP.map(([k,t])=>`<button type="button" class="chip${prop===k?' on':''}" data-a="bicoprop" data-v="${k}">${t}</button>`).join('')}</div></div>`;}
 // ===== Onde a pessoa quer gastar menos: a mensagem muda com a situação (aperto, objetivo ou só controle) =====
+// v1.92: gastos que passam despercebidos (igual ao Pierre). Junta as compras pelo tipo (pelo nome que vem no extrato/fatura ou pela categoria),
+// compara os últimos 30 dias com os 30 dias antes e com a média dos 3 meses anteriores, e monta o plano: cortando metade, quanto sobra por mês e por ano.
+const ESC_TIPOS=[
+  {id:'delivery',nome:'Delivery',un:'pedidos',re:/(\bifood|\bi food|\bifd\s*\*|\brappi|\bze delivery|\baiqfome|\buber\W*eats|\b99\W*food|\bdelivery|\bjames delivery)/},
+  {id:'apptransp',nome:'Uber e 99',un:'corridas',re:/(\buber(?!\W*eats)|\b99\s*\*|\b99\W*(app|pop|taxi|tecnologia)|\bcabify|\bindriver|\bin driver)/},
+  {id:'lanche',nome:'Lanche, café e padaria',un:'compras',re:/\b(padaria|panificadora|panif|lanchonete|lanche|cafe|cafeteria|starbucks|mc ?donald|burger king|bk brasil|subway|habib|pastel|sorvete|acai|doceria|confeitaria|salgad)\w*/},
+  {id:'bar',nome:'Bar e bebida',un:'vezes',re:/\b(bar|choperia|chopp|cervejaria|adega|distribuidora de bebida|tabacaria|pub)\b/},
+  {id:'online',nome:'Compras online',un:'compras',re:/\b(shopee|mercado ?livre|mercadolivre|amazon|aliexpress|shein|magalu|magazine luiza|temu|americanas)\b/},
+  {id:'jogos',nome:'Jogos e apps',un:'compras',re:/\b(steam|playstation|psn|xbox|nintendo|google play|app store|apple\.com|garena|free fire|roblox)\b/},
+  {id:'assin',nome:'Assinaturas',un:'cobranças',re:/\b(netflix|spotify|prime video|amazon prime|disney|hbo|max\b|youtube|deezer|globoplay|paramount|icloud|chatgpt|openai|crunchyroll|star\+|apple tv)\b/},
+  {id:'tarifa',nome:'Tarifas, juros e IOF',un:'cobranças',re:/\b(tarifa|juros|iof|anuidade|encargo|multa|mora|rotativo|cesta de servicos|seguro cartao)\b/}];
+function escTipo(l){const d=norm(l.desc||'');for(const t of ESC_TIPOS)if(t.re.test(d))return t;return null;}
+function escondidos(st){const t=hojeS(),dt=d=>Math.round((new Date(t+'T12:00')-new Date(d+'T12:00'))/864e5);
+  const G=st.lanc.filter(l=>l.tipo==='gasto'&&!l.dono&&!String(l.cat||'').startsWith('_')&&RE_D.test(String(l.data))&&dt(l.data)>=0&&dt(l.data)<120);
+  const grupos={};for(const l of G){const tp=escTipo(l);if(!tp)continue;const k=tp.id;(grupos[k]=grupos[k]||{tp,ag:[],ant:[],old:[]});const d=dt(l.data);(d<30?grupos[k].ag:d<60?grupos[k].ant:grupos[k].old).push(l);}
+  const soma=L=>Math.round(L.reduce((a,l)=>a+num(l.valor),0)*100)/100;
+  const ach=Object.values(grupos).map(g=>{const tot=soma(g.ag),n=g.ag.length,ant=soma(g.ant),med=Math.round((ant+soma(g.old)*30/60)/2*100)/100;
+    const corte=g.tp.id==='tarifa'?tot:Math.round(tot/2/10)*10;return {id:g.tp.id,nome:g.tp.nome,un:g.tp.un,total:tot,n,antes:ant,media:med,var:ant>0?Math.round((tot-ant)/ant*100):null,corte,itens:g.ag.sort((a,b)=>b.data.localeCompare(a.data))};})
+    .filter(a=>a.id==='tarifa'?a.total>=10:a.id==='assin'?a.n>=1&&a.total>=20:a.total>=80&&a.n>=3).sort((a,b)=>b.corte-a.corte);
+  const peq=G.filter(l=>dt(l.data)<30&&num(l.valor)<=50&&l.pag!=='fixa');
+  return {achados:ach,pequenos:{n:peq.length,total:soma(peq)}};}
+function escFrase(a){return a.id==='tarifa'?`${brl(a.total)} em tarifas, juros e IOF nos últimos 30 dias: dinheiro que sai sem você ver.`:a.id==='assin'?`${brl(a.total)} em assinaturas nos últimos 30 dias (${[...new Set(a.itens.map(l=>String(l.desc).split(/\s+/)[0]))].slice(0,4).join(', ')}).`:`${brl(a.total)} em ${a.n} ${a.un} de ${a.nome.toLowerCase()} nos últimos 30 dias${a.n>1?` (média ${brl(a.total/a.n)})`:''}.`;}
+function escondidosCard(){if(S.exemplo&&!S.lanc.length)return '';const E=escondidos(S);if(!E.achados.length&&E.pequenos.n<15)return '';
+  const o=(S.objs||[]).find(x=>!x.fora&&num(x.guardado)<num(x.valor));
+  const linha=a=>{const ano=a.corte*12,mo=o&&a.corte>0?Math.ceil((num(o.valor)-num(o.guardado))/a.corte):0;
+    return `<details class="avd esc"><summary><span>${esc(a.nome)} <b class="neg num">${brl0(a.total)}</b>${a.var!==null&&Math.abs(a.var)>=15?` <small class="${a.var>0?'neg':'pos'}">${a.var>0?'+':''}${a.var}%</small>`:''}</span><em aria-hidden="true">›</em></summary>
+    <p style="margin:0 0 6px">${escFrase(a)}${a.antes>0?` Nos 30 dias antes foram ${brl(a.antes)}.`:''}</p>
+    <p style="margin:0 0 6px"><b>Plano:</b> ${a.id==='tarifa'?`isso dá para zerar: pagar a fatura inteira e em dia evita juros e IOF. São <b class="pos">${brl0(ano)}</b> por ano.`:a.id==='assin'?`veja se usa todas. Cada uma cancelada é dinheiro todo mês, sem esforço.`:`cortando pela metade, sobram <b class="pos">${brl0(a.corte)}</b> por mês, <b class="pos">${brl0(ano)}</b> por ano.`}${mo&&a.id!=='assin'?` Guardando isso, ${esc(o.nome)} fica pronta em ${mo} ${mo===1?'mês':'meses'}.`:''}</p>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">${a.itens.slice(0,6).map(l=>`${Number(l.data.slice(8))}/${l.data.slice(5,7)} ${esc(String(l.desc||'').slice(0,26))} ${brl(l.valor)}`).join('<br>')}${a.itens.length>6?`<br>e mais ${a.itens.length-6}`:''}</p></details>`;};
+  return `<div class="card"><h2 style="margin:0 0 4px">Gastos que passam despercebidos</h2><p class="muted" style="margin:0 0 6px">Últimos 30 dias, juntando compras parecidas.</p>
+  ${E.achados.slice(0,3).map(linha).join('')}${E.pequenos.n>=15?`<p style="margin:10px 0 0">${E.pequenos.n} compras pequenas (até R$ 50) somaram <b class="neg num">${brl(E.pequenos.total)}</b>. Uma por uma ninguém sente; juntas, pesam.</p>`:''}</div>`;}
 function menosCard(pr){const cs=S.cats.filter(c=>c.menos);if(!cs.length)return '';const cm=ymOf(hojeS()),ms=metas(S,pr),o=ms.find(x=>!x.auto);
   const aperto=pr.some(p=>p.fim<num(S.folga||0))||saldoAtual(S)<0,renda=S.rendas.reduce((a,r)=>a+rendaMes(r),0);
   const rows=cs.map(c=>{const g=gastoCat(S,c.id,cm),ant=[1,2,3].map(k=>gastoCat(S,c.id,addM(cm,-k))).filter(x=>x>0),med=ant.length?ant.reduce((a,x)=>a+x,0)/ant.length:g,
@@ -1503,7 +1534,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.91';
+const VERSAO='1.92';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -1513,7 +1544,7 @@ function iaConta(){const h=hojeS();S.iaUso=S.iaUso&&S.iaUso.dia===h?{dia:h,n:S.i
 let dev=(()=>{try{return localStorage.getItem('rumo.dev')==='1';}catch(e){return false;}})(),devToques=[];
 function render(){if(recO){recO.cancelar();recO=null;}try{render0();}catch(err){console.error(err);$('v').innerHTML=`<div class="card" style="margin-top:20px"><h2>Algo deu errado ao abrir esta tela</h2>
   <p class="muted">Seus dados continuam guardados. Exporte um backup e me avise. Se o problema começou depois de importar um arquivo, você pode desfazer.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar backup</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer importação</button>':'';}catch(e){return '';}})()}<button class="btn sm ghost" data-t="inicio">Voltar ao Início</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar backup</button><button class="btn sm ghost" data-a="relatar">Relatar problema</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer importação</button>':'';}catch(e){return '';}})()}<button class="btn sm ghost" data-t="inicio">Voltar ao Início</button></div>
   <p class="muted" style="font-size:12px;margin-top:10px">${esc(String(err&&err.message||err)).slice(0,120)}</p></div>`;}}
 let G_ABRIU=false;
 function render0(){const t=hojeS();if(S.setup){if(!S.usoDesde&&!S.exemplo){S.usoDesde=t;save();}fatAuto();autoRendas();if(!G_ABRIU){G_ABRIU=true;setTimeout(gAoAbrir,1500);}}vozChecar();$('hoje').textContent=`${Number(t.slice(8))} de ${mLong(ymOf(t))}`;
@@ -1522,7 +1553,7 @@ function render0(){const t=hojeS();if(S.setup){if(!S.usoDesde&&!S.exemplo){S.uso
   $('v').innerHTML=!S.setup&&!config?vBoas():!S.setup?vOnb():({inicio:vInicio,faturas:vFaturas,comprar:vComprar,metas:vMetas,ajustes:vAjustes})[aba]();
   if(S.setup&&aba==='inicio'){const h=$('v').querySelector('.hero'),rc=retroCard();if(h&&rc)h.insertAdjacentHTML('afterend',rc);}
   if(S.setup&&(aba==='metas'||aba==='comprar')){const dc=descoberta();if(dc)$('v').insertAdjacentHTML('beforeend',dc);}
-  if(S.setup&&aba==='metas'){const prM=projecao(S);$('v').insertAdjacentHTML('beforeend',receberCard()+bicoCard(prM)+menosCard(prM));}
+  if(S.setup&&aba==='metas'){const prM=projecao(S);$('v').insertAdjacentHTML('beforeend',escondidosCard()+receberCard()+bicoCard(prM)+menosCard(prM));}
   if(S.setup&&aba==='metas')$('v').insertAdjacentHTML('beforeend',(S.rendas.length?`<button type="button" class="card plusc sxcard" data-a="saidaabrir"><b>${temClt()?'E se eu sair do emprego?':'E se minha renda parar?'}</b><span class="muted">Veja o cenário dos próximos meses sem essa renda, o efeito nos seus objetivos${temClt()?', o que a lei garante na saída':''} e o que fazer.</span><span class="lnk" aria-hidden="true">Ver o cenário ›</span></button>`:'')+diarioHtml());
   if(S.setup&&S.exemplo)$('v').insertAdjacentHTML('afterbegin','<button class="exb" data-a="sairex"><span>Você está vendo dados de exemplo</span><b>Usar os meus ›</b></button>');
   {const ft=document.querySelector('.tab[data-t="faturas"]');if(ft)ft.style.display=S.setup&&S.semCartao?'none':'';}
@@ -1760,7 +1791,8 @@ function onbAplicar(d){if(!d||typeof d!=='object')return 0;let n=0;
   for(const k of ['diaFatura','diaFechamento']){const v=parseInt(d[k]);if(v>=1&&v<=31){S[k]=v;n++;}}
   save();return n;}
 let AV=[],iaRes=null,iaFonte=null;
-function avisos(pr,cm,dia,falta){const A=[],U=(pri,t,d,act)=>A.push({urg:true,pri,t,d,act}),D=(pri,t,d,act)=>A.push({urg:false,pri,t,d,act});const Mes=mLong(cm)[0].toUpperCase()+mLong(cm).slice(1);
+function avisos(pr,cm,dia,falta){const A=[],U=(pri,t,d,act)=>A.push({urg:true,pri,t,d,act}),D=(pri,t,d,act)=>A.push({urg:false,pri,t,d,act});(()=>{try{const E=escondidos(S),a=E.achados[0];if(a&&!S.exemplo)D(1,`${a.nome}: ${brl0(a.total)} em 30 dias`,escFrase(a)+(a.id==='tarifa'?' Dá para zerar.':` Cortando pela metade, sobram ${brl0(a.corte)} por mês.`),`<button class="btn" data-a="ir" data-v="metas" style="width:100%">Ver os gastos despercebidos</button>`);}catch(e){}})();
+  const Mes=mLong(cm)[0].toUpperCase()+mLong(cm).slice(1);
   const pend0=pend(cm).filter(x=>!x.feito);
   const atras=pend0.filter(x=>Number(x.dia)<dia);
   if(atras.length)U(2,`${atras.length} ${atras.length>1?'itens':'item'} com data passada sem marcar`,`${atras.map(x=>`${esc(x.nome)} (${diaPend(x)})`).join(', ')}. Se já foi pago ou recebido, marque em "Este mês" para o saldo e as previsões ficarem certos.`);
@@ -1838,7 +1870,7 @@ function vInicio(){const pr=projecao(S),cm=pr[0].m,t=hojeS(),dia=Number(t.slice(
   <div class="hin"><div class="muted">Pode gastar hoje</div><div class="big num"${S.oculto?'':` data-cnt="${hojeV.toFixed(2)}"`}>${S.oculto?OCULTO:brl(hojeV)}</div>
   <div class="muted">Saldo em conta ${S.oculto?OCULTO:brl(saldoAtual(S))} · ${falta} ${falta===1?'dia':'dias'} até o fim de ${mLong(cm)}</div>
   <div class="mtag"><i></i>${pc}% do mês ainda livre para o dia a dia</div><span class="heromais" aria-hidden="true">Ver a conta ›</span></div></div>`;})().replace(/^<div class="hero"/,'<div class="herow">${0}<div class="hero"').replace('${0}',olhoBt())+'</div>'}
-  ${vozCard()}${avHtml}${agendaCard()}${contasCard(cm,dia,itM,pendM,shM,lista)}
+  ${vozCard()}${avHtml}${contasCard(cm,dia,itM,pendM,shM,lista)}
   ${gastosCard(cm,ult)}
   <div class="card"><div class="pmh"><h2 style="margin:0">Próximos meses</h2><select id="hzsel" class="hzsel" aria-label="Quantos meses mostrar">${[...Array(23)].map((_,i)=>i+2).map(n=>`<option value="${n}" ${(S.horiz||6)===n?'selected':''}>${n<12?n+' meses':n===12?'1 ano':n===18?'1 ano e meio':n===24?'2 anos':n+' meses'}</option>`).join('')}</select></div><p class="muted" style="margin:12px 0 4px">Saldo no fim de cada mês. Toque num mês para ver o detalhe.</p>${rota(pr)}<button type="button" class="btn sm ghost" data-a="anoabrir" style="margin-top:10px">Ver os próximos 12 meses ›</button></div>`;}
 // Contas do mês: o que falta pagar e receber em cima, numa linha; só as pendentes na lista; tudo pago vira uma linha só.
@@ -1846,6 +1878,16 @@ function vInicio(){const pr=projecao(S),cm=pr[0].m,t=hojeS(),dia=Number(t.slice(
 // Guarda os últimos erros no próprio backup, para achar o problema com os dados de verdade da pessoa.
 function logErro(t){try{S.logErros=[...(S.logErros||[]),new Date().toISOString().slice(0,16)+' v'+VERSAO+' '+String(t).slice(0,400)].slice(-15);save();}catch(e){}}
 window.addEventListener('error',e=>{if(typeof S!=='undefined'&&S)logErro('erro: '+(e.message||'')+' @'+(e.lineno||''));});
+// v1.92: "Relatar problema" — retrato do app sem dados pessoais (sem descrições de compras, sem código, sem pessoas).
+function diagnostico(){const t=hojeS(),m=ymOf(t),L=[];
+  try{L.push(`Rumo v${VERSAO} · ${new Date().toISOString().slice(0,16)} · ${navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/,'$1').slice(0,60)}`);
+  L.push(`setup:${!!S.setup} exemplo:${!!S.exemplo} saldoData:${S.saldoData||'-'} usoDesde:${S.usoDesde||'-'} conf:${S.saldoConf===S.saldoTs} cartao:${S.semCartao?'não':`fecha ${S.diaFechamento||'?'} vence ${S.diaFatura||'?'}`} ia:${!!iaEndereco()} google:${gLigado()?'sim':'não'}`);
+  L.push(`rendas:${S.rendas.length} fixas:${S.fixas.length} parcelas:${(S.parcelas||[]).length} anuais:${(S.anuais||[]).length} lanc:${S.lanc.length} cats:${S.cats.length} objs:${(S.objs||[]).length} pessoas:${(S.pessoas||[]).length} receber:${(S.receber||[]).length}`);
+  L.push(`saldo hoje:${saldoHoje().toFixed(2)}`);
+  L.push(`pendências ${m}:`);pend(m).forEach(x=>L.push(` ${x.key}|${String(x.nome).slice(0,30)}|${num(x.valor).toFixed(2)}|dia ${x.dia}|${x.tipo}|${x.feito?'feito':'aberto'}${x.atraso?'|atraso':''}${precisaValor(x)?'|varia':''}`));
+  const mk=S.marcas?.[m]||{};L.push(`marcas ${m}: `+Object.entries(mk).map(([k,v])=>`${k}=${typeof v==='string'?(S.lanc.some(l=>l.id===v)?'lanc':'sem-lanc'):v}`).join(' '));
+  (S.logErros||[]).forEach(e=>L.push('erro: '+e));}catch(e){L.push('falhou: '+e.message);}
+  return L.join('\n').slice(0,6000);}
 function semValorOk(x){if(!precisaValor(x))return true;if(!x.atraso)return false;const d=x.mes+'-'+String(Math.max(1,Number(x.dia0)||1)).padStart(2,'0');return S.saldoData>d;}
 function alertasHtml(pendM,dia,urgI,AVx,pr){const al=[],venc=pendM.filter(x=>Number(x.dia)<dia||x.atraso);
   const vg=venc.filter(x=>x.tipo!=='entrada'),ve=venc.filter(x=>x.tipo==='entrada'),soma=L=>L.reduce((a,x)=>a+num(x.valor),0);
@@ -2277,7 +2319,7 @@ function vAjustes(){return `<h1 style="font-size:32px">${S.setup?'Ajustes':'Conf
   <label>Ensinar a IA com as minhas correções</label><div class="seg"><button type="button" class="${S.iaAprende===true?'on':''}" data-a="iaaprende" data-v="on">Ensinar</button><button type="button" class="${S.iaAprende===true?'':'on'}" data-a="iaaprende" data-v="off">Não ensinar</button></div><p class="muted" style="margin-bottom:0;font-size:13px">Quando você corrige o que a IA preencheu e salva, vai a frase e o jeito certo (tipo, valor, categoria, pagamento e data), sem seu nome e sem seus outros números. Com isso a IA acerta mais para todo mundo.</p>${perfilHtml()}</div>
   <div class="sub"><h2>Privacidade</h2><p class="muted" style="margin:0">Seus dados ficam só neste aparelho: o Rumo não tem servidor com suas informações e ninguém mais vê seus números. Com a IA ligada, vai para ela a frase que você falou ou escreveu, os nomes das suas categorias, contas, rendas e objetivos (sem valores) e a data de hoje. Só quando você faz uma pergunta vão também um resumo dos seus números (sem descrições dos gastos e sem seu nome), se ele estiver ligado, as últimas mensagens da conversa e o que você guardou em "O que o Rumo sabe sobre você". Em perguntas sobre algo atual (preço, avaliação), a IA pode pesquisar na internet sem levar seus dados. Nada disso é guardado. O backup que você exporta é seu: guarde em um lugar seguro.</p></div>
     <div class="sub" id="aj-backup2"><h2>Backup</h2><p class="muted">Seus dados vivem só neste aparelho. Exporte de vez em quando para não perder.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button><button class="btn sm ghost" data-a="usoenviar">Mandar uso do app (sem valores)</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer última importação</button>':'';}catch(e){return '';}})()}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="relatar">Relatar problema</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button><button class="btn sm ghost" data-a="usoenviar">Mandar uso do app (sem valores)</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer última importação</button>':'';}catch(e){return '';}})()}</div></div>
   <button class="btn ghost" data-a="zerar" style="width:100%;color:var(--pink)">Apagar todos os dados</button>
   </details>`:`  <div class="card" id="aj-ia"><h2>Entender com IA</h2><p class="muted" style="margin-top:0">Com a IA ligada, o que você fala ou escreve no Lançar é entendido por uma inteligência artificial, inclusive vários gastos numa frase só. Desligada, o app usa o leitor simples, que funciona sem internet.</p>
   ${iaEsgotada()?'<p class="muted" style="margin-top:0">Limite de uso da IA de hoje atingido neste aparelho. Amanhã volta sozinha; até lá, o leitor simples continua funcionando.</p>':''}
@@ -2289,7 +2331,7 @@ function vAjustes(){return `<h1 style="font-size:32px">${S.setup?'Ajustes':'Conf
   <div class="card"><h2>Privacidade</h2><p class="muted" style="margin:0">Seus dados ficam só neste aparelho: o Rumo não tem servidor com suas informações e ninguém mais vê seus números. Com a IA ligada, vai para ela a frase que você falou ou escreveu, os nomes das suas categorias, contas, rendas e objetivos (sem valores) e a data de hoje. Só quando você faz uma pergunta vão também um resumo dos seus números (sem descrições dos gastos e sem seu nome), se ele estiver ligado, as últimas mensagens da conversa e o que você guardou em "O que o Rumo sabe sobre você". Em perguntas sobre algo atual (preço, avaliação), a IA pode pesquisar na internet sem levar seus dados. Nada disso é guardado. O backup que você exporta é seu: guarde em um lugar seguro.</p></div>
   `}
   ${S.setup?'':`  <div class="card" id="aj-backup"><h2>Backup</h2><p class="muted">Seus dados vivem só neste aparelho. Exporte de vez em quando para não perder.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button><button class="btn sm ghost" data-a="usoenviar">Mandar uso do app (sem valores)</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer última importação</button>':'';}catch(e){return '';}})()}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm ghost" data-a="relatar">Relatar problema</button><button class="btn sm ghost" data-a="importar">Importar arquivo</button><button class="btn sm ghost" data-a="colar">Colar backup</button><button class="btn sm ghost" data-a="usoenviar">Mandar uso do app (sem valores)</button>${(()=>{try{return localStorage.getItem('rumo.anterior')?'<button class="btn sm ghost" data-a="desfazimp">Desfazer última importação</button>':'';}catch(e){return '';}})()}</div></div>
   <button class="btn ghost" data-a="zerar" style="width:100%;color:var(--pink)">Apagar todos os dados</button>`}
   ${dev?`<div class="card" style="margin-top:16px"><h2>Desenvolvedor</h2><p class="muted" style="margin-top:0">Área escondida para testes. Toque 5 vezes na versão abaixo para fechar.</p>
   <label for="iaurl">Endereço da IA <span class="muted">(vazio = padrão; outro endereço também precisa ser liberado na proteção da página)</span></label><input id="iaurl" data-set="iaUrl" inputmode="url" autocomplete="off" value="${esc(S.iaUrl||'')}" placeholder="${esc(IA_PADRAO)}">
@@ -2311,6 +2353,7 @@ const nTxt=t=>String(t||'').replace(/[\r\n;]+/g,' ').trim().slice(0,30);
 function resumoIA(){if(S.iaResumo===false)return '';
   const cm=ymOf(hojeS()),pm=addM(cm,-1),pr=projecao(S),p=podeHoje(),ms=metas(S,pr),L=[];
   L.push(`Saldo em conta agora: ${rTxt(saldoAtual(S))}.`);
+  try{const E=escondidos(S);if(E.achados.length)L.push(`Gastos que passam despercebidos (últimos 30 dias, já somados pelo app): ${E.achados.slice(0,4).map(a=>`${a.nome} ${rTxt(a.total)} em ${a.n} ${a.un}${a.antes>0?` (30 dias antes: ${rTxt(a.antes)})`:''}`).join('; ')}${E.pequenos.n>=10?`; ${E.pequenos.n} compras de até R$ 50 somaram ${rTxt(E.pequenos.total)}`:''}.`);}catch(_){}
   try{const e=etapa();L.push(`Etapa da vida financeira: ${e.n} de 5, ${e.t} (ordem: contas em dia, sair do vermelho, reserva, objetivos, fazer render)${e.atras.length?`; contas vencidas sem pagar: ${e.atras.slice(0,4).map(x=>`${nTxt(x.nome)} ${rTxt(x.valor)}`).join(', ')}`:''}.`);}catch(_){}
   L.push(`Previsão do saldo no fim de cada mês: ${pr.map(x=>`${mLong(x.m)} ${rTxt(x.fim)}`).join(', ')}.`);
   L.push(`Para gastar fora das contas: ${rTxt(p.hoje)} por dia hoje (${rTxt(p.livre)} para os ${p.falta} dias até o fim do mês).`);
@@ -3333,6 +3376,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
         toast([passa?(falta>0?`Faltam só ${brl(falta)} para o objetivo, ajustei o valor.`:'Esse objetivo já está completo.'):'',semSaldo?`Seu saldo em conta é ${brl(sd)}.`:''].filter(Boolean).join(' '));return;}}o.guardado+=v;const l=lancar({tipo:'gasto',valor:v,cat:'_res',pag:'conta',desc:'Guardado: '+o.nome});l.objId=o.id;save();fechar();render();if(ant<alv&&o.guardado>=alv){festa();toast(`${o.nome}: objetivo alcançado!`);}else toast('Guardado');return;}
   if(a==='addrow'){const k=b.dataset.k;S[k].push(k==='cats'?{id:uid(),nome:'',teto:null}:{id:uid(),nome:'',valor:null,dia:null});save();$('v').innerHTML=vAjustes();const ins=$('v').querySelectorAll(`[data-k^="${k}.${S[k].length-1}.nome"]`);if(ins[0])ins[0].focus();return;}
   if(a==='delrow'){const [k,i]=b.dataset.k.split('.');S[k].splice(+i,1);save();$('v').innerHTML=vAjustes();return;}
+  if(a==='relatar'){const t=diagnostico();let ok=false;try{navigator.clipboard.writeText(t).then(()=>toast('Copiado. Cole na conversa com quem cuida do app.')).catch(()=>{});ok=true;}catch(e){}
+    abrir(`<h2 style="font-size:24px">Relatar problema</h2><p class="muted" style="margin:0 0 10px">Conte em uma frase o que aconteceu e mande junto este texto. Ele tem só números e nomes de contas: não vai descrição de compra, código da IA nem dado do banco.</p><textarea readonly style="width:100%;height:220px;font-size:12px">${esc(t)}</textarea><button class="btn" data-a="relcopiar" style="width:100%;margin-top:10px">Copiar o texto</button><button class="btn ghost" data-a="fechar" style="width:100%;margin-top:8px">Fechar</button>`);return;}
+  if(a==='relcopiar'){const t=$('panel').querySelector('textarea');try{t.select();navigator.clipboard.writeText(t.value).then(()=>toast('Copiado.')).catch(()=>{document.execCommand('copy');toast('Copiado.');});}catch(e){document.execCommand('copy');toast('Copiado.');}return;}
   if(a==='exportar'){S.ultBackup=Date.now();save();const txt=JSON.stringify({...S,iaLog:[],iaCodigo:undefined,aprId:undefined,aprFila:undefined});let ok=false;try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const x=document.createElement('a');x.href=u;x.download=`rumo-backup-${hojeS()}.json`;document.body.appendChild(x);x.click();x.remove();ok=true;}catch(err){}
     abrir(`<h2 style="font-size:24px">Backup</h2><p class="muted">${ok?'Se o download não começou, ':''}copie o texto abaixo e guarde num lugar seguro (WhatsApp para você mesmo, e-mail, notas).</p><textarea id="bk" readonly style="width:100%;height:140px;background:#1f2128;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px">${esc(txt)}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="copiar" style="flex:1">Copiar</button><button class="btn ghost" data-a="fechar">Fechar</button></div>`);return;}
   if(a==='copiar'){const t=$('bk');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Copiado';},()=>{b.textContent='Selecionado: copie';});}catch(err){b.textContent='Selecionado: copie';}return;}
