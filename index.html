@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kt9U1fuJKM33ORrchUj4Q1ZXIjO2fRiksoY0pf2DUOA='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-X83c9uIjD3i7yHVEaOhy0CELax6Inpt7Y5n1404xzyg='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://rumo-ia.nathansilva406.workers.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Rumo finanças</title>
 <meta name="claude:search" content="App de finanças pessoais para celular que julga cada gasto pelos objetivos: mostra quanto dá para gastar hoje, a projeção do saldo por 6 meses, faturas futuras do cartão e o veredito de Posso comprar. Funciona como um consultor financeiro de bolso, com fundo azul-marinho profundo, barras azul-céu e alertas em rosa. Parecido com controle de gastos, orçamento mensal e planejador de metas.">
@@ -696,7 +696,7 @@ function sanear(d,deBackup){const b=blank(),o={};if(!d||typeof d!=='object'||Arr
   if(o.receber!==undefined)o.receber=(Array.isArray(o.receber)?o.receber:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id&&Number(x.total)>0).slice(0,40).map(x=>({id:x.id,nome:String(x.nome||'A receber').replace(/[<>`{}]/g,'').trim().slice(0,50)||'A receber',total:Math.round(Number(x.total)*100)/100,rec:Math.max(0,Math.round((Number(x.rec)||0)*100)/100),...(Number(x.parc)>0?{parc:Math.round(Number(x.parc)*100)/100}:{}),...(Number(x.dia)>=1&&Number(x.dia)<=31?{dia:Math.round(Number(x.dia))}:{}),inicio:RE_M.test(String(x.inicio||''))?x.inicio:undefined}));
   if(o.pessoas!==undefined)o.pessoas=(Array.isArray(o.pessoas)?o.pessoas:[]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id&&String(x.nome||'').trim()).slice(0,30).map(x=>({id:x.id,nome:String(x.nome).replace(/[<>`{}]/g,'').trim().slice(0,30),ap:(Array.isArray(x.ap)?x.ap:[]).map(a=>String(a).replace(/[<>`{}]/g,'').trim().slice(0,20)).filter(Boolean).slice(0,8)}));
   o.faturas=Object.fromEntries(Object.entries(o.faturas).filter(([m,v])=>RE_M.test(m)&&Number.isFinite(Number(v))));
-  if('taxas' in o){const tx=sanTaxas(o.taxas);if(tx)o.taxas=tx;else delete o.taxas;}if(!o.vr||typeof o.vr!=='object')o.vr=b.vr;o.vr={ativo:!!o.vr.ativo,mensal:Number.isFinite(Number(o.vr.mensal))?Math.max(0,Math.min(1e6,Number(o.vr.mensal))):0,inicial:Number.isFinite(Number(o.vr.inicial))?Math.max(-1e6,Math.min(1e6,Number(o.vr.inicial))):0,...(typeof o.vr.renda==='string'&&o.vr.renda.length<40?{renda:o.vr.renda}:{})};
+  if('banco' in o){const u=o.banco&&o.banco.ult;o.banco=/^\d{4}-\d{2}-\d{2}$/.test(String(u||''))?{ult:u}:{};}if('taxas' in o){const tx=sanTaxas(o.taxas);if(tx)o.taxas=tx;else delete o.taxas;}if(!o.vr||typeof o.vr!=='object')o.vr=b.vr;o.vr={ativo:!!o.vr.ativo,mensal:Number.isFinite(Number(o.vr.mensal))?Math.max(0,Math.min(1e6,Number(o.vr.mensal))):0,inicial:Number.isFinite(Number(o.vr.inicial))?Math.max(-1e6,Math.min(1e6,Number(o.vr.inicial))):0,...(typeof o.vr.renda==='string'&&o.vr.renda.length<40?{renda:o.vr.renda}:{})};
   for(const k of ['saldo','folga'])if(!Number.isFinite(Number(o[k])))o[k]=b[k];
   if(!(Number.isInteger(o.horiz)&&o.horiz>=2&&o.horiz<=24))o.horiz=6;
   if(typeof o.iaCodigo!=='string')delete o.iaCodigo;else o.iaCodigo=o.iaCodigo.slice(0,40);
@@ -983,6 +983,31 @@ function simular(valor,n,forma,junto,H){const st=JSON.parse(JSON.stringify(S));i
 // Outras compras que a pessoa citou na mesma frase ("um carro em 12x e uma moto em 10x"): simuladas juntas no Posso?.
 // ===== Importar extrato da conta e fatura do cartão (OFX e CSV, lidos aqui no aparelho) =====
 let IMP=null;
+// v1.99: banco pelo Pluggy (Open Finance, só leitura). O Worker guarda as credenciais; o app recebe os lançamentos
+// e usa a mesma conferência da importação de extrato (repetidos são pulados pela assinatura data|valor|descrição).
+let BANCO=null;
+function bancoAj(){if(!iaEndereco())return '';const u=S.banco&&S.banco.ult;
+  return `<div class="sub"><h2>Conectar o banco</h2><p class="muted">Traz os lançamentos da conta e do cartão pelo Pluggy (Open Finance). Só leitura: o app não mexe no seu dinheiro, e você confere tudo antes de entrar.</p>${u?`<p class="muted">Última importação: ${u.slice(8)}/${u.slice(5,7)}/${u.slice(0,4)}.</p>`:''}<button class="btn sm" data-a="bancobuscar">Buscar do banco agora</button></div>`;}
+function bancoErro(e){const T={banco_sem_acesso:'Seu código ainda não está ligado a um banco. É preciso configurar o Pluggy no servidor do Rumo (veja o passo a passo que o Nathan recebeu).',limite:'Muitas buscas hoje. Tente amanhã.',pluggy_auth:'O Pluggy recusou as credenciais. Confira o Client ID e o Client Secret.',pluggy_fora:'O Pluggy não respondeu agora. Tente de novo em alguns minutos.',pluggy_config:'A configuração do Pluggy no servidor está com erro de formato.'};
+  abrir(`<h2 style="font-size:24px">Não deu para buscar</h2><p>${esc(T[e]||'Não consegui falar com o banco agora. Tente de novo mais tarde.')}</p><button class="btn" data-a="fechar" style="width:100%;margin-top:12px">Ok</button>`);}
+async function bancoBuscar(){const u=(iaEndereco()||'').replace(/\/+$/,'');if(!u)return;toast('Buscando no banco…');
+  const ult=S.banco&&S.banco.ult,desde=ult?(d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-5);return x.toISOString().slice(0,10);})(ult):(d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-30);return x.toISOString().slice(0,10);})(hojeS());
+  let r,j;try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);r=await fetch(u+'/banco',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:S.iaCodigo||'',desde}),signal:ctl.signal});clearTimeout(to);j=await r.json().catch(()=>({}));}catch(_){bancoErro('pluggy_fora');return;}
+  if(!r.ok||!j||!j.ok){bancoErro(j&&j.erro);return;}
+  BANCO=bancoSanear(j);if(!BANCO){bancoErro('');return;}sheetBanco();}
+function bancoSanear(j){if(!Array.isArray(j.contas))return null;const dOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''));
+  const contas=j.contas.slice(0,20).map(c=>({nome:String(c.nome||'Conta').slice(0,50),banco:String(c.banco||'').slice(0,40),tipo:c.tipo==='cartao'?'cartao':'conta',saldo:Number.isFinite(Number(c.saldo))&&Math.abs(c.saldo)<1e9?Math.round(Number(c.saldo)*100)/100:null,atualizado:dOk(c.atualizado)?c.atualizado:hojeS(),
+    linhas:(Array.isArray(c.linhas)?c.linhas:[]).slice(0,1500).map(x=>({data:String(x.data||''),desc:String(x.desc||'Sem descrição').replace(/[<>`]/g,'').slice(0,70),v:Number(x.v),fid:String(x.fid||'').slice(0,60)})).filter(x=>dOk(x.data)&&impDataOk(x.data)&&Number.isFinite(x.v)&&x.v!==0&&Math.abs(x.v)<1e7)}));
+  return {contas,avisos:Array.isArray(j.avisos)?j.avisos.slice(0,10):[]};}
+function bancoNovos(c){const ja=new Set([...S.lanc,...S.parcelas].map(x=>x.sig).filter(Boolean));return c.linhas.filter(x=>!ja.has(impSig(c.tipo,x))).length;}
+function sheetBanco(){const B=BANCO;if(!B)return;const exp=B.avisos.filter(a=>a.erro==='autorizacao');
+  abrir(`<h2 style="font-size:24px">Do banco</h2>${exp.length?`<div class="alert">A autorização ${exp[0].banco?`do ${esc(exp[0].banco)} `:''}no Pluggy venceu (dura 1 ano). Entre no Pluggy Passport e autorize de novo.</div>`:''}
+  ${B.contas.length?B.contas.map((c,i)=>{const n=bancoNovos(c);return `<button type="button" class="card plusc" data-a="bancoabrir" data-v="${i}" ${n||c.saldo!=null?'':'disabled'}><b>${esc(c.nome)}${c.banco&&!norm(c.nome).includes(norm(c.banco))?` · ${esc(c.banco)}`:''}</b><span class="muted">${c.tipo==='cartao'?'Cartão de crédito':'Conta'} · ${n?`<b class="pos">${n} ${n===1?'lançamento novo':'lançamentos novos'}</b>`:'nada novo'}${c.tipo==='conta'&&c.saldo!=null?` · saldo no banco ${brl(c.saldo)}`:''}</span><span class="lnk" aria-hidden="true">${n?'Conferir ›':c.saldo!=null?'Ver saldo ›':''}</span></button>`;}).join(''):'<p class="muted">Nenhuma conta liberada no Pluggy.</p>'}
+  <p class="muted" style="font-size:13px">O Pluggy atualiza os dados do banco uma vez por dia. O que já está no app não entra de novo.</p>
+  <button class="btn ghost" data-a="fechar" style="width:100%;margin-top:8px">Fechar</button>`);}
+function bancoAbrir(i){const c=BANCO&&BANCO.contas[i];if(!c)return;const lido={tipo:c.tipo,linhas:c.linhas,saldo:c.tipo==='conta'&&c.saldo!=null?{valor:c.saldo,data:c.atualizado}:null};
+  if(!lido.linhas.length){if(lido.saldo&&Math.abs(lido.saldo.valor-saldoAtual(S))>=0.01){abrir(`<h2 style="font-size:24px">${esc(c.nome)}</h2><p>Nada novo. O banco mostra saldo de <b>${brl(c.saldo)}</b>; no app está ${brl(saldoAtual(S))}.</p><button class="btn" data-a="bancosaldo" data-v="${i}" style="width:100%;margin-top:12px">Usar o saldo do banco</button><button class="btn ghost" data-a="fechar" style="width:100%;margin-top:8px">Agora não</button>`);}else toast('Nada novo nesta conta');return;}
+  impPreparar(lido);IMP.nome=`Banco: ${c.nome}`;IMP.banco=1;abrir(impHtml());}
 const impKey=d=>norm(String(d||'')).replace(/[0-9*#\/\\.,:;_-]+/g,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>w.length>1).slice(0,3).join(' ');
 function impValor(t){let s=String(t??'').replace(/R\$|\s| /g,'');let neg=false;
   if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}if(/-$/.test(s)){neg=true;s=s.slice(0,-1);}if(/^[-−]/.test(s)){neg=true;s=s.slice(1);}if(/^\+/.test(s))s=s.slice(1);
@@ -1102,7 +1127,7 @@ function impAbrir(txt,nome){let lido=null;const t=String(txt||'');
   if(!lido||!lido.linhas.length){toast('Não consegui ler este arquivo. Use OFX ou CSV exportado do app do banco.');return;}
   impPreparar(lido);IMP.nome=nome||'';abrir(impHtml());}
 function impRedesenhar(){const sc=$('panel').scrollTop;$('panel').innerHTML='<div class="grab" aria-hidden="true"><i></i></div>'+impHtml();$('panel').scrollTop=sc;}
-function impConfirmar(){const I=IMP;if(!I)return;const sel=I.itens.filter(x=>x.ok);if(!sel.length){toast('Nada marcado para importar');return;}
+function impConfirmar(){const I=IMP;if(!I)return;const sel=I.itens.filter(x=>x.ok);if(!sel.length){toast('Nada marcado para importar');return;}if(I.banco){S.banco={...(S.banco||{}),ult:hojeS()};}
   const ts=d=>Date.parse(d+'T12:00:00');let n=0;S.catAprende=S.catAprende||{};const lote=uid(),cmL=ymOf(hojeS());
   const reg={id:lote,ts:Date.now(),tipo:I.tipo,nome:String(I.nome||'').slice(0,60),n:0,marcas:[],antes:{saldo:S.saldo,saldoData:S.saldoData,saldoTs:S.saldoTs}};
   if(I.tipo==='cartao'){const M0=$('impfm')?$('impfm').value:I.fatM,mesDe=x=>x.fm||M0,ms=[...new Set(sel.map(mesDe))].sort();reg.mes=ms.length===1?ms[0]:I.porMes&&ms.includes(I.ab)?I.ab:ms[ms.length-1];reg.meses=ms;reg.fatAntes=[];
@@ -1675,7 +1700,7 @@ let askObs=null;function obsAsk(){const f=$('fab'),a=aba==='inicio'&&document.qu
   if(!a||true){f.classList.remove('askv');return;}const r=a.getBoundingClientRect();f.classList.toggle('askv',r.bottom>0&&r.top<innerHeight);
   if('IntersectionObserver' in window){askObs=new IntersectionObserver(es=>{f.classList.toggle('askv',es[0].isIntersecting);});askObs.observe(a);}}
 const SPARK='<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.9 7 7.5 7.5-4.6.5-7 2.9-7.5 7.5-.5-4.6-2.9-7-7.5-7.5 4.6-.5 7-2.9 7.5-7.5z"/><path d="M19 15.5c.2 1.8 1.1 2.7 2.9 2.9-1.8.2-2.7 1.1-2.9 2.9-.2-1.8-1.1-2.7-2.9-2.9 1.8-.2 2.7-1.1 2.9-2.9z" opacity=".75"/></svg>';
-const VERSAO='1.98';
+const VERSAO='1.99';
 // Endereço do Worker da IA. Não é uma chave: a chave da Cloudflare fica guardada lá, nunca no app.
 const IA_PADRAO='https://rumo-ia.nathansilva406.workers.dev';
 const IA_LIMITE_DIA=150; // proteção contra uso exagerado ou travas que repetem pedidos
@@ -2534,7 +2559,7 @@ function vAjustes(){return `<h1 style="font-size:32px">${S.setup?'Ajustes':'Conf
   ${S.setup&&S.semCartao?`<div class="card"><h2>Adicionar</h2><p class="muted" style="margin-top:0">Começou a usar? Toque para incluir no seu planejamento.</p><div class="chips">${S.semCartao?'<button type="button" class="chip" data-a="addcartao">+ Cartão de crédito</button>':''}${S.vr.ativo?'':'<button type="button" class="chip" data-a="addvr">+ VR ou VA</button>'}</div></div>`:''}
   ${S.setup?'':'<button class="btn" data-a="concluir" style="width:100%">Concluir configuração</button>'}
   ${S.setup?`<details class="card mais"${maisAberto?' open':''}><summary>Mais opções<span class="muted">IA, privacidade e backup</span></summary>
-  <div class="sub"><h2>Anotar falando com o Google</h2>${googleAj()}</div>
+  ${bancoAj()}<div class="sub"><h2>Anotar falando com o Google</h2>${googleAj()}</div>
   <button type="button" class="card plusc" data-a="plus"><span class="plusb">Rumo+</span><b>Ideias para uma versão paga</b><span class="muted">Ainda não existe nem é cobrada: diga o que faria falta.</span><span class="lnk" aria-hidden="true">Ver ›</span></button>
   <div class="sub"><h2>Entender com IA</h2><p class="muted" style="margin-top:0">Com a IA ligada, o que você fala ou escreve no Lançar é entendido por uma inteligência artificial, inclusive vários gastos numa frase só. Desligada, o app usa o leitor simples, que funciona sem internet.</p>
   ${iaEsgotada()?'<p class="muted" style="margin-top:0">Limite de uso da IA de hoje atingido neste aparelho. Amanhã volta sozinha; até lá, o leitor simples continua funcionando.</p>':''}
@@ -3421,6 +3446,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t
   if(a==='gdesl'){delete S.google;save();render();toast('Desligado. A planilha e os lembretes que já existem continuam lá.');return;}
   if(a==='gvozl'){const v=(S.google?.voz||[]).find(x=>x.id===b.dataset.id);if(!v)return;S.google.voz=S.google.voz.filter(x=>x.id!==v.id);G_SALVANDO=true;save();G_SALVANDO=false;gPost('vozok',{ids:[v.id]});render();sheetLancar();const t=$('lt');if(t){t.value=v.texto;clearTimeout(iaT);rodarIA(v.texto,'enter');}return;}
   if(a==='conqver'){sheetConquistas();return;}
+  if(a==='bancobuscar'){bancoBuscar();return;}
+  if(a==='bancoabrir'){bancoAbrir(parseInt(b.dataset.v));return;}
+  if(a==='bancosaldo'){const c=BANCO&&BANCO.contas[parseInt(b.dataset.v)];if(c&&c.saldo!=null){S.saldo=c.saldo;S.saldoData=hojeS();S.saldoTs=Date.now();S.saldoConf=Date.now();save();fechar(true);render();toast(`Saldo atualizado: ${brl(c.saldo)}`);}return;}
   if(a==='rcvoz'){const n=String(b.dataset.n||'').replace(/[<>`{}]/g,'').slice(0,50),t=num(b.dataset.tot),pc=num(b.dataset.p),d=parseInt(b.dataset.d)||0;if(!n||!(t>0))return;
     S.receber=[...RECEBER(S),{id:uid(),nome:n,total:t,rec:0,...(pc>0?{parc:pc,dia:d>=1&&d<=31?d:Number(hojeS().slice(8))}:{}),inicio:ymOf(hojeS())}];save();render();const bx=$('iaacao');if(bx)bx.innerHTML=`<div class="card"><div class="chat atual"><div class="cb ru resp" id="iaresp">Anotado. ${esc(n)} te deve ${brl(t)}. Está em Objetivos, em "Dinheiro a receber".</div></div></div>`;toast(`Anotado: ${n} te deve ${brl(t)}`);return;}
   if(a==='rcnovo'){abrir(receberForm());setTimeout(()=>{const x=$('rcn');x&&x.focus();},60);return;}
